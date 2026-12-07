@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Villa Amanda — 2K 360° Hauskonfigurator</title>
+<script src="project.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js"
+  }
+}
+</script>
+<style>
+:root{
+  --paper:#f7f6f2;--card:#ffffff;--ink:#1b221e;--muted:#68726c;--line:rgba(27,34,30,.12);
+  --green:#1f332c;--gold:#b49560;--panel:396px;--head:64px;--r:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#111513;color:var(--ink);font:14px/1.45 "Inter",-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+
+#head{position:fixed;inset:0 0 auto 0;height:var(--head);z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:rgba(247,246,242,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px}
+.mark{width:30px;height:30px;border:1.5px solid var(--ink);border-radius:7px;display:grid;place-items:center;font-weight:700;font-size:15px}
+.brandName{font-weight:700;font-size:16px;letter-spacing:-.02em}
+.brandSub{font-size:10px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.headRight{display:flex;align-items:center;gap:8px}
+.lng{display:flex;background:rgba(27,34,30,.06);padding:3px;border-radius:9px}
+.lng button{border:0;background:transparent;padding:5px 9px;border-radius:7px;font-size:11.5px;font-weight:650;color:var(--muted);cursor:pointer}
+.lng button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.btn{height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all .15s}
+.btn:hover{border-color:rgba(27,34,30,.32)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary:hover{background:#162620}
+.btn.wa{background:#1e7e46;border-color:#1e7e46;color:#fff}
+
+/* 100% 2K Photorealistic Stage: 60 FPS Frame-Orbit + True 360° Sphere + MAGI-2 Walkthroughs */
+#stage{position:fixed;top:var(--head);left:0;right:var(--panel);bottom:0;overflow:hidden;user-select:none;background:#111513;cursor:grab}
+#stage.dragging{cursor:grabbing}
+#mediaWrap{position:absolute;inset:0;transform-origin:center center;transition:transform .12s ease-out}
+#stillImg,#panoCanvas,#walkVideo{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stillImg{object-fit:cover;z-index:2;pointer-events:none}
+#panoCanvas{z-index:3;display:none}
+#walkVideo{object-fit:cover;z-index:4;opacity:0;pointer-events:none;transition:opacity .18s}
+#walkVideo.on{opacity:1}
+
+#stageTop{position:absolute;top:16px;left:16px;right:16px;z-index:9;display:flex;justify-content:space-between;align-items:center;pointer-events:none;gap:8px;flex-wrap:wrap}
+.pillGroup{display:flex;gap:5px;pointer-events:auto;background:rgba(247,246,242,.92);backdrop-filter:blur(10px);padding:4px;border-radius:99px;border:1px solid rgba(27,34,30,.12);box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.pillGroup button{border:0;background:transparent;padding:7px 12px;border-radius:99px;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;transition:all .15s;white-space:nowrap}
+.pillGroup button.on{background:var(--green);color:#fff}
+.pillGroup button.gold{background:linear-gradient(135deg,#c9a66b,#9c7b42);color:#fff}
+
+#hotspots{position:absolute;inset:0;z-index:7;pointer-events:none}
+.hsPin{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;padding:8px 14px;border-radius:99px;border:1.5px solid rgba(255,255,255,.92);background:rgba(20,25,22,.82);color:#fff;font-size:12px;font-weight:650;backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,.38);display:flex;align-items:center;gap:7px;transition:transform .16s,background .16s;white-space:nowrap}
+.hsPin:hover{transform:translate(-50%,-50%) scale(1.07);background:var(--green)}
+.hsPin .ring{width:11px;height:11px;border-radius:50%;border:2px solid #e2c588;background:rgba(226,197,136,.35);flex-shrink:0}
+.hsPin.walk{border-color:#e2c588}
+
+#orbitHud{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:10px;padding:7px 15px;border-radius:99px;background:rgba(20,25,22,.78);color:#fff;font-size:12px;backdrop-filter:blur(8px);pointer-events:none;white-space:nowrap}
+#orbitBar{width:64px;height:4px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
+#orbitFill{height:100%;width:0%;background:#e2c588;border-radius:99px}
+
+#matBadge{position:absolute;top:68px;left:16px;z-index:9;display:none;align-items:center;gap:8px;padding:7px 13px;border-radius:99px;background:rgba(20,25,22,.84);color:#f3dfb6;font-size:12px;font-weight:600;backdrop-filter:blur(8px)}
+#matBadge.on{display:flex}
+#matBadge button{border:0;background:rgba(255,255,255,.18);color:#fff;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;cursor:pointer}
+
+#roomDock{position:absolute;left:16px;right:16px;bottom:16px;z-index:11;display:flex;justify-content:center;align-items:center;gap:6px;pointer-events:none}
+.dockArrow{pointer-events:auto;border:1px solid rgba(255,255,255,.22);background:rgba(20,25,22,.88);color:#fff;width:32px;height:38px;border-radius:10px;font-size:17px;font-weight:700;cursor:pointer;display:grid;place-items:center;flex-shrink:0;backdrop-filter:blur(10px);transition:background .15s}
+.dockArrow:hover{background:var(--green)}
+.dockInner{display:flex;gap:6px;padding:6px;border-radius:15px;background:rgba(20,25,22,.84);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.15);pointer-events:auto;max-width:calc(100% - 80px);overflow-x:auto;scroll-behavior:smooth;cursor:grab;scrollbar-width:thin;scrollbar-color:rgba(214,178,109,.65) transparent}
+.dockInner.grabbing{cursor:grabbing;scroll-behavior:auto}
+.dockInner::-webkit-scrollbar{height:4px}
+.dockInner::-webkit-scrollbar-thumb{background:rgba(214,178,109,.65);border-radius:99px}
+.dockBtn{border:0;background:rgba(255,255,255,.08);color:#fff;padding:5px 11px 5px 5px;border-radius:10px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;transition:all .15s}
+.dockBtn img{width:38px;height:26px;object-fit:cover;border-radius:6px}
+.dockBtn:hover{background:rgba(255,255,255,.18)}
+.dockBtn.on{background:#fff;color:var(--ink)}
+.dockBtn .tag{font-size:9.5px;padding:2px 6px;border-radius:99px;background:rgba(255,255,255,.18);font-weight:700}
+.dockBtn.on .tag{background:var(--green);color:#fff}
+
+/* Right Configurator Panel */
+#panel{position:fixed;top:var(--head);right:0;bottom:0;width:var(--panel);z-index:15;background:var(--paper);border-left:1px solid var(--line);display:flex;flex-direction:column}
+#panelScroll{flex:1;overflow-y:auto;padding:18px 20px 24px}
+.kicker{font-size:10px;letter-spacing:.14em;color:var(--gold);font-weight:700;text-transform:uppercase}
+.title{margin:3px 0 4px;font:500 30px/1.05 Georgia,"Times New Roman",serif;letter-spacing:-.01em}
+.intro{margin:0 0 14px;color:var(--muted);font-size:12.5px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:var(--r);background:#fff;margin-bottom:12px}
+.metrics div{padding:9px 10px;border-right:1px solid var(--line)}
+.metrics div:last-child{border-right:0}
+.metrics b{display:block;font-size:14.5px;font-weight:700}
+.metrics small{font-size:11px;color:var(--muted)}
+.tierBar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;background:#eceae2;margin-bottom:14px;font-size:12px}
+.tierBar b{color:var(--green);font-weight:700}
+
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:11px;background:#eae8e0;margin-bottom:14px}
+.tabs button{border:0;background:transparent;padding:8px 6px;border-radius:8px;font-size:12px;font-weight:650;color:var(--muted);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.07)}
+
+.sec{margin-bottom:16px}
+.secHead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.secHead h3{margin:0;font-size:12.5px;font-weight:700}
+.secHead span{font-size:11.5px;color:var(--gold);font-weight:600}
+
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.opts.two{grid-template-columns:repeat(2,1fr)}
+.opt{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;position:relative;transition:all .15s}
+.opt:hover{border-color:rgba(27,34,30,.35)}
+.opt.on{border:1.8px solid var(--green);background:#fbfbf9}
+.chip{width:28px;height:28px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.opt small{font-size:10.5px;font-weight:600;line-height:1.18}
+.tTag{position:absolute;top:4px;right:5px;font-size:9px;font-weight:700;padding:1px 4px;border-radius:99px;background:#ece9df;color:var(--green);font-style:normal}
+.tTag.lux{background:var(--green);color:#fff}
+
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 8px;font-size:12px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--green);border-color:var(--green);color:#fff}
+
+.styleList{display:grid;gap:7px}
+.styleCard{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:11px;background:#fff;cursor:pointer;text-align:left;transition:all .15s}
+.styleCard.on{border:1.8px solid var(--green);background:#fbfbf9}
+.styleCard img{width:64px;height:44px;object-fit:cover;border-radius:7px;flex-shrink:0}
+.styleCard b{display:block;font-size:12.5px}
+.styleCard small{display:block;font-size:11px;color:var(--muted);line-height:1.3}
+
+.roomRows{display:grid;gap:5px}
+.roomRows button{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 11px;cursor:pointer;font-size:12px;font-weight:600;text-align:left}
+.roomRows button.on{border-color:var(--green);background:#eef3f0;color:var(--green)}
+.roomRows small{color:var(--muted);font-weight:500}
+
+.planImgBox{background:#fff;border:1px solid var(--line);border-radius:11px;padding:8px;margin:10px 0;text-align:center}
+.planImgBox img{width:100%;height:auto;border-radius:6px;display:block}
+.planImgBox img.mirrored{transform:scaleX(-1)}
+
+#panelFooter{padding:12px 20px 14px;border-top:1px solid var(--line);background:var(--paper)}
+#panelFooter .btn.primary{width:100%;height:42px;font-size:13.5px}
+.subLinks{display:flex;justify-content:space-between;margin-top:8px}
+.subLinks button{border:0;background:none;padding:2px 0;font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline}
+
+body.presentMode #head,body.presentMode #panel{display:none}
+body.presentMode #stage{top:0;right:0}
+#presentExit{display:none;position:absolute;top:16px;right:16px;z-index:12;gap:8px}
+body.presentMode #presentExit{display:flex}
+
+body.embedMode #head{display:none}
+body.embedMode #stage,body.embedMode #panel{top:0}
+#embedBar{display:none;justify-content:space-between;align-items:center;margin-bottom:12px}
+body.embedMode #embedBar{display:flex}
+
+dialog{border:0;border-radius:16px;padding:0;width:min(580px,calc(100vw - 24px));max-height:90dvh;overflow:auto;background:var(--paper);color:var(--ink);box-shadow:0 24px 64px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(15,20,17,.58);backdrop-filter:blur(6px)}
+.dlgHead{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);background:#fff}
+.dlgHead h2{margin:0;font:500 22px Georgia,serif}
+.closeX{border:0;background:none;font-size:22px;cursor:pointer;color:var(--muted)}
+.dlgBody{padding:18px 20px}
+.sumGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.sumGrid div{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.sumGrid span{display:block;font-size:10.5px;color:var(--muted)}
+.sumGrid b{font-size:12.5px}
+.fGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fGrid label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.fGrid label.full{grid-column:1/-1}
+.fGrid input,.fGrid select,.fGrid textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink)}
+.dlgActs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+#qrDialog{width:min(360px,calc(100vw - 24px));text-align:center;padding:20px}
+#qrBox{width:208px;height:208px;margin:12px auto;padding:8px;background:#fff;border:1px solid var(--line);border-radius:12px}
+#qrBox svg{width:100%;height:100%;display:block}
+#qrUrl{font-size:11px;color:var(--muted);word-break:break-all;margin-bottom:12px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:40;background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+#floorOverlay{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;display:none}
+#floorOverlay.on{display:block}
+#floorOverlay polygon{fill:rgba(218,178,108,0);stroke:rgba(218,178,108,0);stroke-width:2.5;cursor:pointer;pointer-events:auto;transition:fill .25s ease,stroke .25s ease}
+#floorOverlay polygon:hover{fill:rgba(218,178,108,0.22);stroke:rgba(245,215,152,0.92)}
+#floorTip{position:absolute;left:22px;bottom:86px;z-index:9;background:rgba(16,22,19,.86);color:#fff;border:1px solid rgba(218,178,108,.55);border-radius:14px;padding:12px 16px;backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,.35);opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .22s ease,transform .22s ease;max-width:300px}
+#floorTip.on{opacity:1;transform:translateY(0)}
+#floorTip b{display:block;font-size:13.5px;color:#f3d79e;margin-bottom:2px}
+#floorTip span{display:block;font-size:12px;color:rgba(255,255,255,.88);line-height:1.4}
+#floorTip small{display:block;margin-top:5px;font-size:11px;color:#d6b26d;font-weight:600}
+#stillFade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;opacity:0;pointer-events:none;transition:opacity .38s ease}
+#stillFade.on{opacity:1}
+
+/* Higgsfield-style Live Mini-Floorplan HUD with rotating FOV cone */
+#miniMap{position:absolute;left:16px;bottom:84px;z-index:10;width:214px;background:rgba(16,22,19,.86);border:1px solid rgba(255,255,255,.16);border-radius:14px;backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,.35);overflow:hidden;display:none;color:#fff;transition:width .2s ease}
+#miniMap.on{display:block}
+#miniMap.min{width:auto}
+#miniMap.min #mmBody{display:none}
+#mmHead{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-bottom:1px solid rgba(255,255,255,.1);font-size:11px;font-weight:600}
+#mmRoom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f3d79e;max-width:104px}
+#mmBtns{display:flex;align-items:center;gap:3px}
+#mmBtns button{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:6px;padding:2px 6px;font-size:10px;font-weight:700;cursor:pointer}
+#mmBtns button.on{background:#d6b26d;color:#111815}
+#mmBody{position:relative;width:100%;aspect-ratio:1460/1180;background:#fff;overflow:hidden}
+#mmBody.mirrored{transform:scaleX(-1)}
+#mmImg{width:100%;height:100%;object-fit:contain;display:block;opacity:.94}
+#mmSvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#mmSvg .mmDot{fill:rgba(27,34,30,.72);stroke:#fff;stroke-width:1.4;cursor:pointer;transition:r .15s,fill .15s}
+#mmSvg .mmDot:hover{fill:#d6b26d}
+#mmSvg .mmDot.active{fill:#d6b26d;stroke:#111815;stroke-width:1.6}
+#mmCone{fill:url(#coneGrad);pointer-events:none}
+
+/* Higgsfield-style Interactive Before/After Split-Slider */
+#cmpOverlay{position:absolute;inset:0;z-index:14;display:none;background:#0e1210;user-select:none;touch-action:none;cursor:ew-resize}
+#cmpOverlay.on{display:block}
+#cmpLeft,#cmpRight{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#cmpRight{clip-path:inset(0 0 0 50%)}
+#cmpLine{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#f3d79e;box-shadow:0 0 14px rgba(0,0,0,.6);pointer-events:none;transform:translateX(-1px)}
+#cmpKnob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:rgba(16,22,19,.9);border:2px solid #f3d79e;color:#f3d79e;display:grid;place-items:center;font-size:15px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.45);pointer-events:none}
+.cmpTag{position:absolute;bottom:92px;padding:6px 12px;border-radius:99px;background:rgba(16,22,19,.84);color:#fff;border:1px solid rgba(255,255,255,.18);font-size:11.5px;font-weight:600;backdrop-filter:blur(10px);pointer-events:none}
+#cmpTagL{left:18px}#cmpTagR{right:18px;color:#f3d79e;border-color:rgba(218,178,108,.45)}
+#cmpClose{position:absolute;top:16px;right:16px;z-index:16;border:1px solid rgba(255,255,255,.22);background:rgba(16,22,19,.88);color:#fff;border-radius:99px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;backdrop-filter:blur(10px)}
+@media(max-width:720px){#miniMap{width:168px;bottom:76px;left:10px}}
+
+#mobileBar{display:none}
+@media(max-width:860px){:root{--panel:330px}}
+@media(max-width:720px){
+  :root{--head:56px;--panel:0px}
+  #head{padding:0 12px}.brandSub{display:none}
+  #stage{right:0;bottom:58px}
+  #panel{top:auto;bottom:58px;width:100%;height:min(62dvh,500px);border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(110%);visibility:hidden;transition:transform .25s,visibility .25s}
+  body.sheetOpen #panel{transform:translateY(0);visibility:visible}
+  #panelFooter{display:none}
+  #mobileBar{display:flex;position:fixed;left:0;right:0;bottom:0;height:58px;padding:8px 12px;gap:8px;background:var(--paper);border-top:1px solid var(--line);z-index:22}
+  #mobileBar button{flex:1}
+  .fGrid,.dlgActs{grid-template-columns:1fr}
+}
+#printSheet{display:none}
+@media print{
+  html,body{overflow:visible!important;height:auto!important;background:#fff!important}
+  body>*{display:none!important}
+  #printSheet{display:block!important;padding:14mm;font-family:Inter,Arial,sans-serif;color:#1b221e}
+  #printSheet h1{font:400 28px Georgia,serif;margin:4px 0 8px}
+  #printSheet .pGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+  #printSheet img{width:100%;height:56mm;object-fit:cover;border:1px solid #ddd;border-radius:4px}
+  #printSheet table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:10px}
+  #printSheet td{padding:7px 0;border-bottom:1px solid #ddd}
+  @page{size:A4;margin:0}
+}
+</style>
+</head>
+<body>
+
+<header id="head">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">⌂</span>
+    <div>
+      <div class="brandName" id="brandName">VILLA STUDIO.</div>
+      <div class="brandSub" id="brandSub">2K 360° HAUSKONFIGURATOR</div>
+    </div>
+  </div>
+  <div class="headRight">
+    <div class="lng"><button data-lang="hr">HR</button><button data-lang="en">EN</button><button data-lang="de">DE</button></div>
+    <button class="btn" id="qrBtn">QR</button>
+    <button class="btn" id="presentBtn" data-t="present">Präsentation</button>
+    <button class="btn primary" id="topQuoteBtn" data-t="inquiryShort">Anfrage</button>
+  </div>
+</header>
+
+<main id="stage">
+  <div id="mediaWrap">
+    <img id="stillImg" src="orbit_frames/ext/f00.webp" alt="Amanda 2K">
+    <img id="stillFade" alt="" aria-hidden="true">
+    <svg id="floorOverlay" viewBox="0 0 1000 562.5" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <polygon id="polyOg" data-fl="1" points="166,224 400,146 706,212 706,236 834,255 834,290 706,276 575,288 400,290 166,308"/>
+      <polygon id="polyEg" data-fl="0" points="157,308 400,290 706,276 834,290 834,446 706,466 400,470 157,434"/>
+    </svg>
+    <canvas id="panoCanvas"></canvas>
+    <video id="walkVideo" playsinline muted preload="none"></video>
+  </div>
+  <div id="floorTip"><b id="ftTitle"></b><span id="ftDesc"></span><small id="ftCta"></small></div>
+  <div id="miniMap">
+    <div id="mmHead">
+      <span id="mmRoom">Amanda</span>
+      <div id="mmBtns">
+        <button id="mmFl0" class="on">EG</button>
+        <button id="mmFl1">1.OG</button>
+        <button id="mmToggle" title="Toggle">–</button>
+      </div>
+    </div>
+    <div id="mmBody">
+      <img id="mmImg" src="assets/plans/eg.jpg" alt="Floorplan Minimap">
+      <svg id="mmSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <defs>
+          <radialGradient id="coneGrad" cx="0%" cy="50%" r="100%">
+            <stop offset="0%" stop-color="#d6b26d" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#d6b26d" stop-opacity="0.04"/>
+          </radialGradient>
+        </defs>
+        <g id="mmConeWrap"><path id="mmCone" d="M 0 0 L 22 -11 A 24 24 0 0 1 22 11 Z"/></g>
+        <g id="mmDots"></g>
+      </svg>
+    </div>
+  </div>
+  <div id="cmpOverlay">
+    <img id="cmpLeft" alt=""><img id="cmpRight" alt="">
+    <div id="cmpLine"></div><div id="cmpKnob">⇄</div>
+    <div class="cmpTag" id="cmpTagL"></div><div class="cmpTag" id="cmpTagR"></div>
+    <button id="cmpClose" data-t="closeCmp">× Zatvori usporedbu</button>
+  </div>
+  <div id="hotspots"></div>
+
+  <div id="stageTop">
+    <div class="pillGroup">
+      <button id="btnOrbitPrev" title="360°">◀</button>
+      <button id="btnAutoOrbit" data-t="autoOrbit">↻ 360° Auto</button>
+      <button id="btnOrbitNext" title="360°">▶</button>
+      <button id="btnFullTour" class="gold" data-t="fullTour">▶ Haus-Tour</button>
+      <button id="btnCompare" data-t="compare">⇄ Vergleich</button>
+    </div>
+    <div class="pillGroup" id="styleBarTop">
+      <button data-pstyle="luxury">Modern Luxus</button>
+      <button data-pstyle="scandi">Skandinavisch</button>
+      <button data-pstyle="family">Familienfreundlich</button>
+    </div>
+  </div>
+
+  <div id="matBadge">
+    <span id="matBadgeText">2K Material-Vorschau</span>
+    <button id="btnBackPano" data-t="back360">↻ 360° Panorama</button>
+  </div>
+
+  <div id="orbitHud">
+    <span id="hudText" data-t="hudOrbit">Ziehen links/rechts für 360°-Orbit · Scrollen zum Zoomen</span>
+    <div id="orbitBar"><div id="orbitFill"></div></div>
+  </div>
+
+  <div id="presentExit">
+    <button class="btn" id="exitPresent" data-t="exitPresent">Präsentation beenden</button>
+    <button class="btn" id="presentQr" data-t="qrHandoff">QR für Handy</button>
+  </div>
+
+  <div id="roomDock">
+    <button class="dockArrow" id="dockPrev" aria-label="Scroll left">‹</button>
+    <div class="dockInner" id="dockInner"></div>
+    <button class="dockArrow" id="dockNext" aria-label="Scroll right">›</button>
+  </div>
+</main>
+
+<aside id="panel">
+  <div id="panelScroll">
+    <div id="embedBar">
+      <div class="lng"><button data-lang="hr">HR</button><button data-lang="en">EN</button><button data-lang="de">DE</button></div>
+      <div style="display:flex;gap:6px">
+        <button class="btn" id="embedQr">QR</button>
+        <button class="btn" id="embedPresent" data-t="present">Präsentation</button>
+      </div>
+    </div>
+
+    <div class="kicker" data-t="kicker">2K FOTOREALISMUS · 360° ORBIT &amp; PANORAMA</div>
+    <h1 class="title" id="modelTitle">Amanda</h1>
+    <p class="intro" data-t="intro">Erleben Sie Ihr Traumhaus in 2K-Fotorealismus: 360°-Orbit um Haus &amp; 3D-Schnitte, echte 360°-Innenpanoramen und Live-Materialwechsel.</p>
+
+    <div class="metrics">
+      <div><b id="mArea">196,02 m²</b><small data-t="area">Wohnfläche</small></div>
+      <div><b id="mBeds">5</b><small data-t="beds">Schlafzimmer</small></div>
+      <div><b id="mLevels">2</b><small data-t="levels">Etagen</small></div>
+    </div>
+
+    <div class="tierBar">
+      <span data-t="tierLabel">Ausstattungs-Linie</span>
+      <b id="tierValue">Exklusiv (++)</b>
+    </div>
+
+    <nav class="tabs">
+      <button data-tab="ext" class="on" data-t="tabExt">01 Außen</button>
+      <button data-tab="int" data-t="tabInt">02 Innen 360°</button>
+      <button data-tab="plan" data-t="tabPlan">03 Grundriss</button>
+    </nav>
+
+    <div id="tab-ext">
+      <section class="sec">
+        <div class="secHead"><h3 data-t="facade">Fassade &amp; Akzent</h3><span id="facadeVal"></span></div>
+        <div class="opts" id="facadeOpts"></div>
+      </section>
+      <section class="sec">
+        <div class="secHead"><h3 data-t="lighting">Tageszeit &amp; LED</h3></div>
+        <div class="seg">
+          <button data-light="day" class="on" data-t="day">☀ Tag</button>
+          <button data-light="sunset" data-t="sunset">◐ Zlatni sat</button>
+          <button data-light="evening" data-t="evening">☾ Noć / LED</button>
+        </div>
+      </section>
+      <section class="sec">
+        <div class="secHead"><h3 data-t="energy">Energie &amp; Technik</h3><span id="energyVal"></span></div>
+        <div class="opts" id="energyOpts"></div>
+      </section>
+    </div>
+
+    <div id="tab-int" hidden>
+      <section class="sec">
+        <div class="secHead"><h3 data-t="interiorStyle">Einrichtungsstil (360° &amp; 2K)</h3><span id="styleVal"></span></div>
+        <div class="styleList" id="styleList"></div>
+      </section>
+      <section class="sec">
+        <div class="secHead"><h3 data-t="flooring">Bodenbelag (2K Live)</h3><span id="floorMatVal"></span></div>
+        <div class="opts two" id="floorMatOpts"></div>
+      </section>
+      <section class="sec">
+        <div class="secHead"><h3 data-t="wallPaint">Wandfarbe (2K Live)</h3><span id="wallMatVal"></span></div>
+        <div class="opts two" id="wallMatOpts"></div>
+      </section>
+      <section class="sec">
+        <div class="secHead"><h3 data-t="tiles">Bad-Fliesen (2K Live)</h3><span id="tileMatVal"></span></div>
+        <div class="opts" id="tileMatOpts"></div>
+      </section>
+      <section class="sec">
+        <div class="secHead"><h3 data-t="kitchenFront">Küchenfront (2K Live)</h3><span id="kitMatVal"></span></div>
+        <div class="opts" id="kitMatOpts"></div>
+      </section>
+    </div>
+
+    <div id="tab-plan" hidden>
+      <section class="sec">
+        <div class="secHead"><h3 data-t="cutaway3d">2K 3D-Draufsicht ohne Dach (360° Orbit)</h3></div>
+        <div class="seg">
+          <button id="btnPlanCutEg" data-t="cutEg">3D-Schnitt EG</button>
+          <button id="btnPlanCutOg" data-t="cutOg">3D-Schnitt 1. OG</button>
+        </div>
+      </section>
+      <section class="sec">
+        <div class="secHead"><h3 data-t="floorplan">Offizieller Grundriss</h3></div>
+        <div class="seg">
+          <button data-floor="0" class="on" data-t="gf">Prizemlje / EG</button>
+          <button data-floor="1" data-t="uf">Kat / 1. OG</button>
+        </div>
+        <div class="seg" style="margin-top:6px">
+          <button data-mirror="normal" class="on" data-t="normal">Standard</button>
+          <button data-mirror="mirrored" data-t="mirrored">Gespiegelt</button>
+        </div>
+        <div class="planImgBox"><img id="officialPlanImg" src="assets/plans/eg.jpg" alt="Amanda official floorplan"></div>
+        <div class="roomRows" id="planRoomRows"></div>
+      </section>
+    </div>
+  </div>
+
+  <div id="panelFooter">
+    <button class="btn primary" id="openQuote" data-t="cta">Persönliches Exposé &amp; Anfrage →</button>
+    <div class="subLinks">
+      <button id="copyLink" data-t="share">Link kopieren</button>
+      <button id="resetBtn" data-t="reset">Zurücksetzen</button>
+    </div>
+  </div>
+</aside>
+
+<div id="mobileBar">
+  <button class="btn" id="mobileSheet" data-t="configure">Konfigurieren</button>
+  <button class="btn primary" id="mobileQuote" data-t="inquiryShort">Anfrage</button>
+</div>
+
+<dialog id="quoteDialog">
+  <div class="dlgHead"><h2 data-t="yourHome">Ihr persönliches Exposé</h2><button class="closeX" data-close="quoteDialog">×</button></div>
+  <div class="dlgBody">
+    <div class="sumGrid" id="sumGrid"></div>
+    <div class="fGrid">
+      <label><span data-t="name">Vor- und Nachname</span><input id="fName" placeholder="Ana Horvat"></label>
+      <label><span data-t="email">E-Mail</span><input id="fEmail" type="email" placeholder="ana@example.com"></label>
+      <label><span data-t="phone">Telefon</span><input id="fPhone" placeholder="+385 91 ..."></label>
+      <label><span data-t="location">Bauort / Region</span><input id="fLoc" placeholder="Zagreb / Istra / München"></label>
+      <label><span data-t="plot">Grundstück</span><select id="fPlot"></select></label>
+      <label><span data-t="stage">Ausbaustufe</span><select id="fStage"></select></label>
+      <label class="full"><span data-t="notes">Anmerkungen</span><textarea id="fNotes" rows="2"></textarea></label>
+    </div>
+    <div class="dlgActs">
+      <button class="btn wa" id="waBtn">WhatsApp</button>
+      <button class="btn primary" id="pdfBtn" data-t="pdf">Exposé drucken / PDF</button>
+      <button class="btn" id="dlgCopyBtn" data-t="share">Link kopieren</button>
+      <button class="btn" id="dlgQrBtn" data-t="qrHandoff">QR für Handy</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="qrDialog">
+  <div class="dlgHead"><h2 data-t="qrTitle">Aufs Handy mitnehmen</h2><button class="closeX" data-close="qrDialog">×</button></div>
+  <p style="font-size:12px;color:var(--muted);margin:0 0 8px" data-t="qrDesc">QR-Code im Musterhaus scannen und exakt diese Konfiguration zu Hause ansehen.</p>
+  <div id="qrBox"></div>
+  <div id="qrUrl"></div>
+  <div class="dlgActs">
+    <button class="btn primary" id="qrCopy" data-t="share">Link kopieren</button>
+    <button class="btn wa" id="qrWa">WhatsApp</button>
+  </div>
+</dialog>
+
+<section id="printSheet"></section>
+<div id="toast"></div>
+
+<script type="module">
+import * as THREE from 'three';
+
+const P = Object.assign({
+  id:'villa-amanda-360', brand:'VILLA STUDIO.', name:'Villa Amanda',
+  area:'196,02 m²', beds:5, levels:2, whatsapp:'', email:'', embed:false
+}, window.KONFIGURATOR_PROJECT || {});
+const urlBrand = new URLSearchParams(location.search).get('brand');
+if (urlBrand && urlBrand.trim()) P.brand = urlBrand.trim();
+
+if (P.theme) {
+  const rs = document.documentElement.style;
+  if (P.theme.primary) rs.setProperty('--green', P.theme.primary);
+  if (P.theme.accent) rs.setProperty('--gold', P.theme.accent);
+  if (P.theme.paper) rs.setProperty('--paper', P.theme.paper);
+  if (P.theme.ink) rs.setProperty('--ink', P.theme.ink);
+}
+const qs = new URLSearchParams(location.search);
+if (P.embed || qs.get('embed') === '1') document.body.classList.add('embedMode');
+
+const LANGS = ['hr','en','de'];
+let LANG = LANGS.includes(qs.get('lang')) ? qs.get('lang') : 'de';
+
+const I18N = {
+  brandSub:['2K 360° KONFIGURATOR KUĆE','2K 360° HOME CONFIGURATOR','2K 360° HAUSKONFIGURATOR'],
+  present:['Prezentacija','Presentation','Präsentation'],
+  inquiryShort:['Upit','Inquiry','Anfrage'],
+  exitPresent:['Zatvori prezentaciju','Exit presentation','Präsentation beenden'],
+  qrHandoff:['QR za mobitel','Mobile QR','QR für Handy'],
+  autoOrbit:['↻ 360° Auto','↻ 360° Auto','↻ 360° Auto'],
+  fullTour:['▶ Obilazak kuće','▶ Full House Tour','▶ Haus-Tour'],
+  stopTour:['⏹ Zaustavi obilazak','⏹ Stop Tour','⏹ Tour stoppen'],
+  back360:['↻ Zadani stil','↻ Default style','↻ Standard-Stil'],
+  hudOrbit:['Povucite lijevo/desno za 360° orbit · Klik na pin za ulazak','Drag left/right for 360° orbit · Click any pin to enter','Ziehen links/rechts für 360°-Orbit · Klick auf Pin zum Eintreten'],
+  hudPano:['Povucite u svim smjerovima za 360° panoramu · Kotačić za zoom','Drag in any direction for 360° panorama · Scroll to zoom','In alle Richtungen ziehen für 360°-Panorama · Scrollen zum Zoomen'],
+  hudWalking:['Šetnja u tijeku…','Walking to room…','Bewege mich in den Raum…'],
+  kicker:['2K FOTOREALIZAM · 360° ORBIT I PANORAMA','2K PHOTOREALISM · 360° ORBIT & PANORAMA','2K FOTOREALISMUS · 360° ORBIT & PANORAMA'],
+  intro:['Doživite svoju kuću iz snova u 2K fotorealizmu: 360° orbit oko kuće i 3D presjeka, prave 360° panorame i promjena materijala uživo.','Experience your dream home in 2K photorealism: 360° orbit around the house & cutaways, true 360° room panoramas, and live material swaps.','Erleben Sie Ihr Traumhaus in 2K-Fotorealismus: 360°-Orbit um Haus & 3D-Schnitte, echte 360°-Innenpanoramen und Live-Materialwechsel.'],
+  area:['Neto površina','Net area','Wohnfläche'],
+  beds:['Spavaće sobe','Bedrooms','Schlafzimmer'],
+  levels:['Etaže','Levels','Etagen'],
+  tierLabel:['Razina opreme','Specification tier','Ausstattungs-Linie'],
+  tierLux:['Ekskluziv (++)','Exclusive (++)','Exklusiv (++)'],
+  tierDes:['Dizajn (+)','Design (+)','Design (+)'],
+  tierStd:['Standard','Standard','Standard'],
+  tabExt:['01 Eksterijer','01 Exterior','01 Außen'],
+  tabInt:['02 Interijer 360°','02 Interior 360°','02 Innen 360°'],
+  tabPlan:['03 Tlocrt','03 Floorplan','03 Grundriss'],
+  facade:['Fasada i akcent','Facade & accent','Fassade & Akzent'],
+  lighting:['Doba dana i LED','Daylight & LED','Tageszeit & LED'],
+  energy:['Energija i tehnika','Energy & Smart Home','Energie & Technik'],
+  interiorStyle:['Stil interijera (360° i 2K)','Interior style (360° & 2K)','Einrichtungsstil (360° & 2K)'],
+  flooring:['Podna obloga (Boravak i blag. · 360°)','Flooring (Living & Dining · 360°)','Bodenbelag (Wohnen & Essen · 360°)'],
+  wallPaint:['Boja zidova (Boravak · 360°)','Wall paint (Living room · 360°)','Wandfarbe (Wohnzimmer · 360°)'],
+  tiles:['Kupaonske pločice (Spa · 360°)','Bathroom tiles (Spa · 360°)','Bad-Fliesen (Spa-Bad · 360°)'],
+  kitchenFront:['Fronte kuhinje (Kuhinja · 360°)','Kitchen fronts (Kitchen · 360°)','Küchenfront (Küche · 360°)'],
+  cutaway3d:['2K 3D pogled bez krova (360° Orbit)','2K 3D cutaway without roof (360° Orbit)','2K 3D-Draufsicht ohne Dach (360° Orbit)'],
+  cutEg:['3D presjek Prizemlje','3D Cutaway Ground','3D-Schnitt EG'],
+  cutOg:['3D presjek 1. kat','3D Cutaway 2nd Floor','3D-Schnitt 1. OG'],
+  floorplan:['Službeni tlocrt','Official floorplan','Offizieller Grundriss'],
+  day:['☀ Dan','☀ Day','☀ Tag'],
+  sunset:['◐ Zlatni sat','◐ Sunset','◐ Abendlicht'],
+  evening:['☾ Noć / LED','☾ Night / LED','☾ Nacht / LED'],
+  flEgTitle:['Prizemlje · 101,90 m²','Ground Floor · 101.90 m²','Erdgeschoss · 101,90 m²'],
+  flEgDesc:['Dnevni boravak, kuhinja s otokom, blagovaonica, gostinjska soba i natkrivena terasa.','Living room, island kitchen, dining, guest bedroom & covered pergola terrace.','Wohnzimmer, Kochinsel, Essen, Gästezimmer & überdachte Terrasse.'],
+  flEgCta:['Klik za ulazak u Dnevni boravak →','Click to step into Living Room →','Klick für Rundgang ins Wohnzimmer →'],
+  flOgTitle:['1. kat · 94,12 m²','2nd Floor · 94.12 m²','1. Obergeschoss · 94,12 m²'],
+  flOgDesc:['Glavna spavaća s garderobom, 3 dodatne sobe, 2 kupaonice i krovna terasa.','Master suite with walk-in closet, 3 bedrooms, 2 bathrooms & roof terrace.','Master-Suite mit Ankleide, 3 Schlafzimmer, 2 Bäder & Dachterrasse.'],
+  flOgCta:['Klik za ulazak u 1. kat (360°) →','Click to step onto 2nd Floor (360°) →','Klick für 360°-Einblick ins 1. OG →'],
+  gf:['Prizemlje (101,90 m²)','Ground floor (101.90 m²)','Erdgeschoss (101,90 m²)'],
+  uf:['1. kat (94,12 m²)','2nd floor (94.12 m²)','1. Obergeschoss (94,12 m²)'],
+  normal:['Standard','Standard','Standard'],
+  mirrored:['Zrcalno','Mirrored','Gespiegelt'],
+  cta:['Osobni sažetak i upit →','Personal brochure & inquiry →','Persönliches Exposé & Anfrage →'],
+  share:['Kopiraj poveznicu','Copy link','Link kopieren'],
+  reset:['Vrati početno','Reset','Zurücksetzen'],
+  configure:['Konfiguriraj','Configure','Konfigurieren'],
+  yourHome:['Vaš osobni sažetak','Your personal brochure','Ihr persönliches Exposé'],
+  name:['Ime i prezime','Full name','Vor- und Nachname'],
+  email:['E-mail','Email','E-Mail'],
+  phone:['Telefon','Phone','Telefon'],
+  location:['Lokacija gradnje','Build location','Bauort / Region'],
+  plot:['Zemljište','Land plot','Grundstück'],
+  stage:['Stupanj izvedbe','Build stage','Ausbaustufe'],
+  notes:['Napomene','Notes','Anmerkungen'],
+  pdf:['Ispiši / PDF eksposé','Print / PDF brochure','Exposé drucken / PDF'],
+  qrTitle:['Ponesite na mobitel','Take it on mobile','Aufs Handy mitnehmen'],
+  qrDesc:['Skenirajte QR kod u salonu za otvaranje ove konfiguracije na mobitelu.','Scan in the showroom to open this exact configuration on your phone.','QR-Code im Musterhaus scannen und exakt diese Konfiguration zu Hause ansehen.'],
+  copied:['Poveznica kopirana.','Link copied.','Link kopiert.'],
+  resetDone:['Postavke vraćene.','Configuration reset.','Konfiguration zurückgesetzt.'],
+  plotYes:['Imam zemljište','I own land','Grundstück vorhanden'],
+  plotNo:['Tražim zemljište','Looking for land','Grundstück gesucht'],
+  plotOpen:['Još otvoreno','Undecided','Noch offen'],
+  stageShell:['Visoki rohbau','High shell','Ausbauhaus'],
+  stageTurnkey:['Ključ u ruke','Turnkey','Schlüsselfertig'],
+  enterHouse:['→ Vrtna vrata (Dnevni boravak)','→ Garden Door (Living Room)','→ Gartentür (Wohnzimmer)'],
+  toDining:['→ Kuhinja i blagovaonica','→ Kitchen & Dining','→ Küche & Essen'],
+  toLiving:['→ Dnevni boravak','→ Living Room','→ Wohnzimmer'],
+  toTerrace:['→ Natkrivena terasa','→ Covered Terrace','→ Überdachte Terrasse'],
+  toMaster:['→ 1. kat · Glavna spavaća','→ 2nd Floor · Master Suite','→ 1. OG · Master-Schlafzimmer'],
+  toBath:['→ Spa kupaonica (1. kat)','→ Spa Bathroom (2F)','→ Spa-Bad (1. OG)'],
+  toHallEg:['→ Hodnik i stepenice','→ Hallway & Stairs','→ Flur & Treppe EG'],
+  toEntry:['→ Glavni ulaz','→ Main Entrance','→ Haupteingang'],
+  toStorage:['→ Ostava / Tehnika','→ Utility & Storage','→ Abstellraum / Technik'],
+  toExt:['→ Eksterijer 360°','→ Exterior 360°','→ Außenansicht 360°'],
+  toGuest:['→ Gostinjska soba','→ Guest Bedroom','→ Gästezimmer EG'],
+  toWcEg:['→ Gostinjska kupaonica','→ Guest Bathroom','→ Gäste-Bad EG'],
+  toHallOg:['→ 1. kat · Hodnik i galerija','→ 2nd Floor · Gallery Hall','→ 1. OG · Flur & Galerie'],
+  toKids1:['→ Dječja soba 1 (NW)','→ Kids Room 1 (NW)','→ Kinderzimmer 1 (NW)'],
+  toKids2:['→ Dječja soba 2 (W)','→ Kids Room 2 (W)','→ Kinderzimmer 2 (W)'],
+  toBath2:['→ Kupaonica 2 (N)','→ Bathroom 2 (N)','→ Bad 2 (1. OG)'],
+  toKids:['→ Soba 3 / Ured (SE)','→ Bedroom 3 / Office','→ Zimmer 3 / Büro'],
+  compare:['⇄ Usporedi','⇄ Compare','⇄ Vergleich'],
+  closeCmp:['× Zatvori usporedbu','× Close compare','× Vergleich schließen']
+};
+const T = k => I18N[k]?.[LANGS.indexOf(LANG)] || k;
+const $ = id => document.getElementById(id);
+
+const FACADES = [
+  { id:'original', name:['Arhitektonska siva','Architectural grey','Architektur-Grau'], c:'#d4d5d2', tier:0 },
+  { id:'white', name:['Arktik bijela','Arctic white','Arktisch Weiß'], c:'#f4f3ef', tier:0 },
+  { id:'sand', name:['Topli pijesak','Warm sand','Warmer Sand'], c:'#d9cab4', tier:1 }
+];
+const ENERGIES = [
+  { id:'hp', name:['Dizalica topline','Heat pump A+','Wärmepumpe A+'], c:'#dce4dc', tier:0 },
+  { id:'pv', name:['Solarni krov 10 kWp','Solar 10 kWp','PV-Anlage 10 kWp'], c:'#2b3944', tier:1 },
+  { id:'knx', name:['KNX Smart + PV','KNX Smart + PV','KNX Smart + PV'], c:'#1f332c', tier:2 }
+];
+const STYLES = [
+  { id:'luxury', name:['Moderni luksuz','Modern Luxury','Modern Luxus'], desc:['Espresso orah, mjed, Calacatta mramor i riblja kost','Espresso walnut, brass, Calacatta & herringbone oak','Espresso-Walnuss, Messing, Calacatta & Fischgrät-Eiche'], thumb:'photos/living-luxury.webp' },
+  { id:'scandi', name:['Skandinavski stil','Scandinavian','Skandinavisch'], desc:['Svijetli hrast, kadulja, lan i nordijska svjetlost','Pale oak, sage green, linen & crisp Nordic light','Helle Eiche, Salbei, Leinen & nordisches Licht'], thumb:'photos/living-scandi.webp' },
+  { id:'family', name:['Obiteljski stil','Family Classic','Familienfreundlich'], desc:['Topli hrast, krem kuhinja i obiteljska toplina','Warm honey oak, cream kitchen & cozy comfort','Honig-Eiche, Creme-Küche & Wohnlichkeit'], thumb:'photos/living-family.webp' }
+];
+const FLOOR_MATS = [
+  { id:'herringbone', name:['Hrast riblja kost','Herringbone oak','Fischgrät-Eiche'], c:'#b89268', pano:'renders/pano-living-luxury.webp', tier:2 },
+  { id:'nordic_oak', name:['Bijeljeni hrast','White-soaped oak','Helle Nordische Eiche'], c:'#d9ccb6', pano:'renders/pano-living-floor-nordic_oak.webp', tier:1 },
+  { id:'honey_oak', name:['Topli hrast','Warm honey oak','Honig-Eiche'], c:'#c29664', pano:'renders/pano-living-floor-honey_oak.webp', tier:0 },
+  { id:'porcelain', name:['Veliki kamen 120×120','Large porcelain tile','Feinsteinzeug 120×120'], c:'#dad7d0', pano:'renders/pano-living-floor-porcelain.webp', tier:1 }
+];
+const WALL_MATS = [
+  { id:'warm_white', name:['Topla bijela','Warm chalk white','Warmes Weiß'], c:'#f5f3ed', pano:'renders/pano-living-luxury.webp', tier:0 },
+  { id:'greige', name:['Greige akcent','Warm greige','Greige Akzent'], c:'#d8d2c7', pano:'renders/pano-living-wall-greige.webp', tier:1 },
+  { id:'sage', name:['Kadulja mat','Muted sage green','Salbei Matt'], c:'#cad3c7', pano:'renders/pano-living-wall-sage.webp', tier:1 },
+  { id:'sand_lime', name:['Pijesak vapno','Warm sand plaster','Sand-Kalkputz'], c:'#e5dccb', pano:'renders/pano-living-wall-sand_lime.webp', tier:2 }
+];
+const TILE_MATS = [
+  { id:'calacatta', name:['Calacatta mramor','Calacatta marble','Calacatta Marmor'], c:'#eceae5', pano:'renders/pano-bath-luxury.webp', tier:2 },
+  { id:'travertine', name:['Travertin pijesak','Warm travertine','Travertin Sand'], c:'#d8cbb8', pano:'renders/pano-bath-tile-travertine.webp', tier:1 },
+  { id:'microcement', name:['Mikrocement spa','Spa microcement','Beton-Mikrozement'], c:'#c5c2bc', pano:'renders/pano-bath-tile-microcement.webp', tier:1 }
+];
+const KIT_MATS = [
+  { id:'walnut', name:['Espresso orah','Espresso walnut','Espresso-Walnuss'], c:'#3c291f', tier:2 },
+  { id:'light_oak', name:['Svijetli hrast','Pale Nordic oak','Helle Eiche'], c:'#d8c5a8', tier:1 },
+  { id:'sage_kit', name:['Kadulja mat','Matte sage','Salbei Matt'], c:'#869484', tier:1 },
+  { id:'cream', name:['Krem klasika','Warm cream','Creme Klassik'], c:'#ebe5d8', tier:0 }
+];
+
+const FRAME_COUNT = 24;
+const pad2 = n => String(n).padStart(2, '0');
+const V = '?v=optb2';
+const orbitUrl = (dir, idx) => `orbit_frames/${dir}/f${pad2(((idx % FRAME_COUNT) + FRAME_COUNT) % FRAME_COUNT)}.webp${V}`;
+const activeOrbitDir = sp => {
+  if (sp?.id !== 'ext') return sp?.orbitDir;
+  if (state.facade === 'white') return 'ext_white';
+  if (state.facade === 'sand') return 'ext_sand';
+  if (state.light === 'evening') return 'ext_night';
+  if (state.light === 'sunset') return 'ext_sunset';
+  return 'ext';
+};
+
+const STYLE_DEFAULTS = {
+  luxury: { floorMat:'herringbone', wallMat:'warm_white', tileMat:'calacatta', kitMat:'walnut' },
+  scandi: { floorMat:'nordic_oak',  wallMat:'warm_white', tileMat:'microcement', kitMat:'light_oak' },
+  family: { floorMat:'honey_oak',   wallMat:'greige',     tileMat:'travertine', kitMat:'cream' }
+};
+
+// Pure deterministic 360° panorama resolver — preserves Floor+Wall combos, open-plan EG floor, facade on Entrance & QR-link state!
+function resolveRoomPano(spaceId, s) {
+  const st = s.style || 'luxury';
+  const def = STYLE_DEFAULTS[st] || STYLE_DEFAULTS.luxury;
+  if (spaceId === 'entry_eg') {
+    if (s.facade === 'white') return `renders/pano-entry_eg-white.webp${V}`;
+    if (s.facade === 'sand')  return `renders/pano-entry_eg-sand.webp${V}`;
+    return `renders/pano-entry_eg-${st}.webp${V}`;
+  }
+  if (spaceId === 'living') {
+    const fl = s.floorMat || def.floorMat, wl = s.wallMat || def.wallMat;
+    if (fl === def.floorMat && wl === def.wallMat) return `renders/pano-living-${st}.webp${V}`;
+    if (wl === def.wallMat) return (st === 'luxury' ? `renders/pano-living-floor-${fl}.webp${V}` : `renders/pano-living-${st}-floor-${fl}.webp${V}`);
+    if (fl === def.floorMat) return (st === 'luxury' ? `renders/pano-living-wall-${wl}.webp${V}` : `renders/pano-living-${st}-wall-${wl}.webp${V}`);
+    return `renders/pano-living-${st}-floor-${fl}-wall-${wl}.webp${V}`;
+  }
+  if (spaceId === 'dining') {
+    const fl = s.floorMat || def.floorMat, kit = s.kitMat || def.kitMat;
+    if (kit !== def.kitMat && (s.diningFocus === 'kit' || fl === def.floorMat)) {
+      return (st === 'luxury' ? `renders/pano-dining-kit-${kit}.webp${V}` : `renders/pano-dining-${st}-kit-${kit}.webp${V}`);
+    }
+    if (fl !== def.floorMat) return `renders/pano-dining-${st}-floor-${fl}.webp${V}`;
+    return `renders/pano-dining-${st}.webp${V}`;
+  }
+  if (spaceId === 'bath') {
+    const tl = s.tileMat || def.tileMat;
+    if (tl === def.tileMat) return `renders/pano-bath-${st}.webp${V}`;
+    return (st === 'luxury' ? `renders/pano-bath-tile-${tl}.webp${V}` : `renders/pano-bath-${st}-tile-${tl}.webp${V}`);
+  }
+  return `renders/pano-${spaceId}-${st}.webp${V}`;
+}
+
+function getActiveMatLabel(spaceId, s) {
+  const li = LANGS.indexOf(LANG);
+  const def = STYLE_DEFAULTS[s.style] || STYLE_DEFAULTS.luxury;
+  const parts = [];
+  if (spaceId === 'living') {
+    if (s.floorMat !== def.floorMat) parts.push((FLOOR_MATS.find(m=>m.id===s.floorMat)||{}).name?.[li]);
+    if (s.wallMat  !== def.wallMat)  parts.push((WALL_MATS.find(m=>m.id===s.wallMat)||{}).name?.[li]);
+  } else if (spaceId === 'dining') {
+    if (s.kitMat !== def.kitMat && (s.diningFocus === 'kit' || s.floorMat === def.floorMat)) parts.push((KIT_MATS.find(m=>m.id===s.kitMat)||{}).name?.[li]);
+    else if (s.floorMat !== def.floorMat) parts.push((FLOOR_MATS.find(m=>m.id===s.floorMat)||{}).name?.[li]);
+  } else if (spaceId === 'bath') {
+    if (s.tileMat !== def.tileMat) parts.push((TILE_MATS.find(m=>m.id===s.tileMat)||{}).name?.[li]);
+  } else if (spaceId === 'entry_eg' && s.facade !== 'original') {
+    parts.push((FACADES.find(f=>f.id===s.facade)||{}).name?.[li]);
+  }
+  return parts.filter(Boolean).join(' + ');
+}
+
+function resolveExtStill(s) {
+  const hasPv = s.energy === 'pv' || s.energy === 'knx';
+  if (s.orbitFrame === 0) {
+    if (hasPv && s.light === 'day') return `photos/ext-${s.facade}-day-pv.webp${V}`;
+    if (hasPv && s.facade === 'original' && s.light === 'evening') return `photos/ext-original-evening-pv.webp${V}`;
+    if (s.facade !== 'original' && s.light !== 'day') return `photos/ext-${s.facade}-${s.light}.webp${V}`;
+  }
+  return orbitUrl(activeOrbitDir({ id:'ext' }), s.orbitFrame);
+}
+
+// 18 Interactive 2K Spaces: 3x 24-frame 360° WebP Orbits (ext in all facades+day/sunset/night, cut_eg, cut_og) + ALL 15 official rooms in True 360°x180°!
+const SPACES = [
+  { id:'ext', kind:'orbit', orbitDir:'ext', floor:0, tag:['360°','360°','360°'], name:['Eksterijer','Exterior','Außenansicht'], area:'196,02 m²',
+    still: s => resolveExtStill(s),
+    pins:[
+      { to:'living', x:62, y:62, key:'enterHouse', walk:true },
+      { to:'entry_eg', x:24, y:65, key:'toEntry', walk:false }
+    ] },
+  { id:'cut_eg', kind:'orbit', orbitDir:'cut_eg', floor:0, tag:['3D','3D','3D'], name:['3D Prizemlje','3D Ground','3D-Schnitt EG'], area:'101,90 m²',
+    still: s => orbitUrl('cut_eg', s.orbitFrame),
+    pins:[
+      { to:'entry_eg', x:32, y:84, key:'toEntry', walk:false },
+      { to:'living', x:62, y:68, key:'toLiving', walk:false },
+      { to:'dining', x:68, y:44, key:'toDining', walk:false },
+      { to:'terrace', x:86, y:64, key:'toTerrace', walk:false },
+      { to:'hall_eg', x:45, y:62, key:'toHallEg', walk:false },
+      { to:'storage_eg', x:22, y:76, key:'toStorage', walk:false },
+      { to:'guest_eg', x:26, y:42, key:'toGuest', walk:false },
+      { to:'wc_eg', x:26, y:60, key:'toWcEg', walk:false }
+    ] },
+  { id:'cut_og', kind:'orbit', orbitDir:'cut_og', floor:1, tag:['3D','3D','3D'], name:['3D 1. kat','3D 2nd Floor','3D-Schnitt 1. OG'], area:'94,12 m²',
+    still: s => orbitUrl('cut_og', s.orbitFrame),
+    pins:[
+      { to:'master', x:68, y:46, key:'toMaster', walk:false },
+      { to:'bath', x:26, y:70, key:'toBath', walk:false },
+      { to:'bath2_og', x:46, y:36, key:'toBath2', walk:false },
+      { to:'hall_og', x:46, y:56, key:'toHallOg', walk:false },
+      { to:'kids1_og', x:26, y:38, key:'toKids1', walk:false },
+      { to:'kids2_og', x:26, y:54, key:'toKids2', walk:false },
+      { to:'kids_og', x:68, y:72, key:'toKids', walk:false }
+    ] },
+  { id:'living', kind:'pano', floor:0, lon:155, lat:-6, tag:['PRIZ.','GF','EG'], name:['Dnevni boravak','Living room','Wohnzimmer'], area:'27,37 m²',
+    pano: s => `renders/pano-living-${s.style}.webp${V}`, thumb: s => `photos/living-luxury.webp${V}`,
+    pins:[
+      { to:'dining', lon:162, lat:-4, key:'toDining', walk:true },
+      { to:'terrace', lon:223, lat:0, key:'toTerrace', walk:false },
+      { to:'hall_eg', lon:40, lat:-4, key:'toHallEg', walk:false }
+    ] },
+  { id:'dining', kind:'pano', floor:0, lon:225, lat:-6, tag:['PRIZ.','GF','EG'], name:['Kuhinja i blagovaonica','Kitchen & Dining','Küche & Essen'], area:'24,38 m²',
+    pano: s => `renders/pano-dining-${s.style}.webp${V}`, thumb: s => `photos/dining-luxury.webp${V}`,
+    pins:[
+      { to:'terrace', lon:241, lat:0, key:'toTerrace', walk:true },
+      { to:'living', lon:317, lat:-7, key:'toLiving', walk:false },
+      { to:'hall_eg', lon:95, lat:-4, key:'toHallEg', walk:false }
+    ] },
+  { id:'terrace', kind:'pano', floor:0, lon:220, lat:-4, tag:['PRIZ.','GF','EG'], name:['Natkrivena terasa','Covered terrace','Überdachte Terrasse'], area:'22,19 m²',
+    pano: s => `renders/pano-terrace-${s.style}.webp${V}`, thumb: s => `photos/terrace-${s.style}.webp${V}`,
+    pins:[
+      { to:'living', lon:72, lat:-4, key:'toLiving', walk:false },
+      { to:'dining', lon:112, lat:-4, key:'toDining', walk:false }
+    ] },
+  { id:'entry_eg', kind:'pano', floor:0, lon:180, lat:-4, tag:['PRIZ.','GF','EG'], name:['Glavni ulaz','Main Entrance','Haupteingang'], area:'4,92 m²',
+    pano: s => `renders/pano-entry_eg-${s.style}.webp${V}`, thumb: () => `photos/entry_eg-thumb.webp${V}`,
+    pins:[
+      { to:'hall_eg', lon:173, lat:-4, key:'toHallEg', walk:false },
+      { to:'ext', lon:288, lat:-2, key:'toExt', walk:false }
+    ] },
+  { id:'hall_eg', kind:'pano', floor:0, lon:255, lat:-4, tag:['PRIZ.','GF','EG'], name:['Hodnik i stepenice','Hallway & Stairs','Flur & Treppe'], area:'15,20 m²',
+    pano: s => `renders/pano-hall_eg-${s.style}.webp${V}`, thumb: () => `photos/hall_eg-thumb.webp${V}`,
+    pins:[
+      { to:'entry_eg', lon:8, lat:-4, key:'toEntry', walk:false },
+      { to:'storage_eg', lon:36, lat:-4, key:'toStorage', walk:false },
+      { to:'hall_og', lon:259, lat:4, key:'toHallOg', walk:false },
+      { to:'living', lon:292, lat:-4, key:'toLiving', walk:false },
+      { to:'dining', lon:176, lat:-4, key:'toDining', walk:false },
+      { to:'guest_eg', lon:158, lat:-4, key:'toGuest', walk:false },
+      { to:'wc_eg', lon:58, lat:-4, key:'toWcEg', walk:false }
+    ] },
+  { id:'storage_eg', kind:'pano', floor:0, lon:180, lat:-6, tag:['PRIZ.','GF','EG'], name:['Ostava / Tehnika','Utility & Storage','Abstellraum / Technik'], area:'5,45 m²',
+    pano: s => `renders/pano-storage_eg-${s.style}.webp${V}`, thumb: () => `photos/storage_eg-thumb.webp${V}`,
+    pins:[
+      { to:'hall_eg', lon:286, lat:-4, key:'toHallEg', walk:false }
+    ] },
+  { id:'guest_eg', kind:'pano', floor:0, lon:95, lat:-6, tag:['PRIZ.','GF','EG'], name:['Gostinjska soba','Guest Bedroom','Gästezimmer'], area:'13,13 m²',
+    pano: s => `renders/pano-guest_eg-${s.style}.webp${V}`, thumb: () => `photos/guest_eg-thumb.webp${V}`,
+    pins:[
+      { to:'hall_eg', lon:328, lat:-4, key:'toHallEg', walk:false }
+    ] },
+  { id:'wc_eg', kind:'pano', floor:0, lon:75, lat:-6, tag:['PRIZ.','GF','EG'], name:['Gostinjska kupaonica','Guest Bathroom','Gäste-Bad EG'], area:'5,30 m²',
+    pano: s => `renders/pano-wc_eg-${s.style}.webp${V}`, thumb: () => `photos/wc_eg-thumb.webp${V}`,
+    pins:[
+      { to:'hall_eg', lon:266, lat:-4, key:'toHallEg', walk:false }
+    ] },
+  { id:'hall_og', kind:'pano', floor:1, lon:250, lat:-4, tag:['KAT','2F','1.OG'], name:['Hodnik 1. kat','2F Gallery Hall','Flur & Galerie'], area:'11,40 m²',
+    pano: s => `renders/pano-hall_og-${s.style}.webp${V}`, thumb: () => `photos/hall_og-thumb.webp${V}`,
+    pins:[
+      { to:'master', lon:212, lat:-4, key:'toMaster', walk:false },
+      { to:'bath2_og', lon:190, lat:-4, key:'toBath2', walk:false },
+      { to:'hall_eg', lon:270, lat:-10, key:'toHallEg', walk:false },
+      { to:'kids_og', lon:331, lat:-4, key:'toKids', walk:false },
+      { to:'bath', lon:14, lat:-4, key:'toBath', walk:false },
+      { to:'kids2_og', lon:86, lat:-4, key:'toKids2', walk:false },
+      { to:'kids1_og', lon:162, lat:-4, key:'toKids1', walk:false }
+    ] },
+  { id:'master', kind:'pano', floor:1, lon:0, lat:-8, tag:['KAT','2F','1.OG'], name:['Glavna spavaća','Master Suite','Master-Schlafzimmer'], area:'25,66 m²',
+    pano: s => `renders/pano-master-${s.style}.webp${V}`, thumb: s => `photos/master-${s.style}.webp${V}`,
+    pins:[
+      { to:'hall_og', lon:95, lat:-2, key:'toHallOg', walk:false }
+    ] },
+  { id:'bath', kind:'pano', floor:1, lon:0, lat:-8, tag:['KAT','2F','1.OG'], name:['Spa kupaonica','Spa Bathroom','Spa-Bad'], area:'7,76 m²',
+    pano: s => `renders/pano-bath-${s.style}.webp${V}`, thumb: s => `photos/bath-luxury.webp${V}`,
+    pins:[
+      { to:'hall_og', lon:277, lat:-4, key:'toHallOg', walk:false }
+    ] },
+  { id:'bath2_og', kind:'pano', floor:1, lon:150, lat:-6, tag:['KAT','2F','1.OG'], name:['Kupaonica 2','Bathroom 2','Bad 2 (1. OG)'], area:'4,82 m²',
+    pano: s => `renders/pano-bath2_og-${s.style}.webp${V}`, thumb: () => `photos/bath2_og-thumb.webp${V}`,
+    pins:[
+      { to:'hall_og', lon:281, lat:-4, key:'toHallOg', walk:false }
+    ] },
+  { id:'kids1_og', kind:'pano', floor:1, lon:170, lat:-6, tag:['KAT','2F','1.OG'], name:['Dječja soba 1','Kids Room 1','Kinderzimmer 1'], area:'11,21 m²',
+    pano: s => `renders/pano-kids1_og-${s.style}.webp${V}`, thumb: () => `photos/kids1_og-thumb.webp${V}`,
+    pins:[
+      { to:'hall_og', lon:299, lat:-4, key:'toHallOg', walk:false }
+    ] },
+  { id:'kids2_og', kind:'pano', floor:1, lon:225, lat:-6, tag:['KAT','2F','1.OG'], name:['Dječja soba 2','Kids Room 2','Kinderzimmer 2'], area:'11,04 m²',
+    pano: s => `renders/pano-kids2_og-${s.style}.webp${V}`, thumb: () => `photos/kids2_og-thumb.webp${V}`,
+    pins:[
+      { to:'hall_og', lon:284, lat:-4, key:'toHallOg', walk:false }
+    ] },
+  { id:'kids_og', kind:'pano', floor:1, lon:275, lat:-6, tag:['KAT','2F','1.OG'], name:['Soba 3 / Ured','Bedroom 3 / Office','Zimmer 3 / Büro'], area:'13,50 m²',
+    pano: s => `renders/pano-kids_og-${s.style}.webp${V}`, thumb: () => `photos/kids_og-thumb.webp${V}`,
+    pins:[
+      { to:'hall_og', lon:68, lat:-4, key:'toHallOg', walk:false }
+    ] }
+];
+
+// Verified Zero-Morph Continuous Walkthrough Clip ONLY (no AI morphing through terrace/doors!)
+const WALK_CLIPS = {
+  'living->dining':  'videos/walk-living-dining.mp4?v=wan1'
+};
+
+const defaults = { space:'ext', facade:'original', light:'day', style:'luxury', floorMat:'herringbone', wallMat:'warm_white', tileMat:'calacatta', kitMat:'walnut', diningFocus:'kit', energy:'hp', floor:0, mirror:'normal', autoOrbit:false, orbitFrame:0 };
+let state = { ...defaults };
+
+// --- Preload 24-frame WebP orbit sequences in background for 0ms 60 FPS dragging! ---
+const preloadedDirs = new Set();
+function preloadOrbit(dir) {
+  if (preloadedDirs.has(dir)) return;
+  preloadedDirs.add(dir);
+  for (let i = 0; i < FRAME_COUNT; i++) { const im = new Image(); im.src = orbitUrl(dir, i); }
+}
+
+// --- True 360°x180° Spherical Panorama Viewer (On-Demand Three.js, Zero GPU Context Loss!) ---
+const panoCv = $('panoCanvas');
+const renderer = new THREE.WebGLRenderer({ canvas: panoCv, antialias: true, powerPreference: 'default', preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(72, 1, 0.1, 100);
+const sphereGeo = new THREE.SphereGeometry(20, 48, 32);
+sphereGeo.scale(-1, 1, 1);
+const sphereMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+scene.add(new THREE.Mesh(sphereGeo, sphereMat));
+
+const texLoader = new THREE.TextureLoader();
+const texCache = new Map();
+let lon = 185, lat = -6, activePanoSrc = '', lastSpaceId = '', panoDirty = true;
+
+function loadPano(src, sp) {
+  if (sp && sp.id !== lastSpaceId) {
+    lastSpaceId = sp.id;
+    lon = sp.lon ?? 185;
+    lat = sp.lat ?? -6;
+    camera.fov = 72;
+    camera.updateProjectionMatrix();
+  }
+  if (activePanoSrc === src) { panoDirty = true; return; }
+  activePanoSrc = src;
+  if (texCache.has(src)) {
+    sphereMat.map = texCache.get(src);
+    sphereMat.needsUpdate = true;
+    panoDirty = true;
+    return;
+  }
+  texLoader.load(src, t => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.minFilter = THREE.LinearFilter;
+    texCache.set(src, t);
+    if (activePanoSrc === src) {
+      sphereMat.map = t;
+      sphereMat.needsUpdate = true;
+      panoDirty = true;
+    }
+  });
+}
+
+function resizePano() {
+  const st = $('stage');
+  const w = Math.max(1, st.clientWidth), h = Math.max(1, st.clientHeight);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  panoDirty = true;
+}
+new ResizeObserver(resizePano).observe($('stage'));
+
+// --- Main Stage Controller ---
+const stage = $('stage'), mediaWrap = $('mediaWrap'), stillImg = $('stillImg'), walkVid = $('walkVideo');
+let zoom = 1.0, drag = null, walking = false, tourRunning = false, autoTimer = null;
+
+function applyMediaTransform(scale = zoom) {
+  const sx = state.mirror === 'mirrored' ? -scale : scale;
+  mediaWrap.style.transform = `scale(${sx.toFixed(3)}, ${scale.toFixed(3)})`;
+}
+
+function enterSpace(id, useWalk = false) {
+  const prev = state.space;
+  if (id !== 'ext') {
+    $('floorOverlay').classList.remove('on');
+    $('floorTip').classList.remove('on');
+  }
+  // Play pixel-locked walkthrough ONLY when on pure default Modern Luxury (no custom floor/wall/kitchen/mirror mismatch!)
+  const isDefaultLux = state.style === 'luxury' && state.floorMat === 'herringbone' && state.wallMat === 'warm_white' && state.kitMat === 'walnut' && state.facade === 'original' && state.light === 'day' && state.mirror === 'normal';
+  const clip = (useWalk && isDefaultLux) ? WALK_CLIPS[`${prev}->${id}`] : null;
+  if (clip && !walking) {
+    playWalkClip(clip, id);
+    return;
+  }
+  if (prev !== id) {
+    mediaWrap.style.transition = 'transform .24s ease, opacity .18s ease';
+    applyMediaTransform(1.07);
+    mediaWrap.style.opacity = '0.32';
+    setTimeout(() => {
+      showSpaceNow(id);
+      applyMediaTransform(1.0);
+      mediaWrap.style.opacity = '1';
+      setTimeout(() => { mediaWrap.style.transition = 'transform .12s ease-out'; }, 240);
+    }, 180);
+    return;
+  }
+  showSpaceNow(id);
+}
+
+function playWalkClip(src, destId) {
+  walking = true;
+  stopAuto();
+  $('floorOverlay').classList.remove('on');
+  $('floorTip').classList.remove('on');
+  $('miniMap').classList.remove('on');
+  $('hotspots').style.display = 'none';
+  $('hudText').textContent = T('hudWalking');
+  walkVid.src = src;
+  walkVid.currentTime = 0;
+  walkVid.playbackRate = 1.15;
+  const finish = () => {
+    walking = false;
+    walkVid.classList.remove('on');
+    walkVid.pause();
+    $('hotspots').style.display = 'block';
+    showSpaceNow(destId);
+    if (tourRunning) nextTourStep();
+  };
+  walkVid.onended = finish;
+  walkVid.onerror = finish;
+  walkVid.oncanplay = () => { walkVid.classList.add('on'); walkVid.play().catch(finish); };
+  walkVid.load();
+}
+
+function showSpaceNow(id) {
+  state.space = id;
+  const sp = SPACES.find(s => s.id === id) || SPACES[0];
+  state.floor = sp.floor;
+  zoom = 1.0;
+  applyMediaTransform(1.0);
+
+  const isPano = sp.kind === 'pano';
+  panoCv.style.display = isPano ? 'block' : 'none';
+  stillImg.style.display = isPano ? 'none' : 'block';
+  $('btnOrbitPrev').hidden = isPano;
+  $('btnOrbitNext').hidden = isPano;
+
+  const matLabel = isPano ? getActiveMatLabel(sp.id, state) : '';
+  $('matBadge').classList.toggle('on', !!matLabel);
+  if (matLabel) $('matBadgeText').textContent = `360° · ${matLabel}`;
+
+  if (isPano) {
+    loadPano(resolveRoomPano(sp.id, state), sp);
+    resizePano();
+    $('hudText').textContent = T('hudPano');
+  } else {
+    const oDir = activeOrbitDir(sp);
+    if (oDir) preloadOrbit(oDir);
+    const nextUrl = sp.still(state);
+    setStillSrc(nextUrl, sp.id === 'ext' && state.orbitFrame === 0);
+    $('hudText').textContent = T('hudOrbit');
+    $('orbitFill').style.width = ((state.orbitFrame / FRAME_COUNT) * 100).toFixed(1) + '%';
+  }
+  closeCompare();
+  updateFloorOverlay();
+  renderMiniMap();
+  renderHotspots();
+  renderDock();
+  renderPanel();
+}
+
+function setStillSrc(url, smooth = false) {
+  if (!smooth || !stillImg.src || stillImg.src.endsWith(url)) {
+    stillImg.src = url;
+    $('stillFade').classList.remove('on');
+    return;
+  }
+  const fade = $('stillFade');
+  fade.classList.remove('on');
+  fade.onload = () => {
+    fade.classList.add('on');
+    clearTimeout(window._fadeT);
+    window._fadeT = setTimeout(() => { stillImg.src = url; fade.classList.remove('on'); }, 390);
+  };
+  fade.src = url;
+}
+
+// --- Higgsfield-style Live Mini-Floorplan HUD (13 clickable rooms + rotating FOV cone!) ---
+const MINIMAP_POS = {
+  entry_eg:   { fl:0, x:31, y:94 },
+  storage_eg: { fl:0, x:15, y:80 },
+  living:     { fl:0, x:62, y:62 },
+  dining:     { fl:0, x:60, y:29 },
+  terrace:    { fl:0, x:88, y:32 },
+  hall_eg:    { fl:0, x:34, y:64 },
+  guest_eg:   { fl:0, x:15, y:27 },
+  wc_eg:      { fl:0, x:15, y:56 },
+  hall_og:  { fl:1, x:35, y:54 },
+  master:   { fl:1, x:60, y:44 },
+  bath:     { fl:1, x:16, y:76 },
+  bath2_og: { fl:1, x:38, y:21 },
+  kids1_og: { fl:1, x:16, y:25 },
+  kids2_og: { fl:1, x:16, y:53 },
+  kids_og:  { fl:1, x:61, y:74 }
+};
+let mmFloor = 0;
+
+function renderMiniMap(forceFl) {
+  const sp = SPACES.find(s => s.id === state.space);
+  const show = !!(sp && sp.kind === 'pano' && !walking);
+  $('miniMap').classList.toggle('on', show);
+  if (!show) return;
+  const pos = MINIMAP_POS[sp.id];
+  mmFloor = (typeof forceFl === 'number') ? forceFl : (pos ? pos.fl : sp.floor);
+  const li = LANGS.indexOf(LANG);
+  $('mmRoom').textContent = sp.name[li];
+  $('mmFl0').classList.toggle('on', mmFloor === 0);
+  $('mmFl1').classList.toggle('on', mmFloor === 1);
+  $('mmImg').src = mmFloor === 0 ? 'assets/plans/eg.jpg?v=wl1' : 'assets/plans/og.jpg?v=wl1';
+  $('mmBody').classList.toggle('mirrored', state.mirror === 'mirrored');
+
+  const g = $('mmDots'); g.replaceChildren();
+  const ns = 'http://www.w3.org/2000/svg';
+  for (const [rid, p] of Object.entries(MINIMAP_POS)) {
+    if (p.fl !== mmFloor) continue;
+    const rsp = SPACES.find(s => s.id === rid);
+    if (!rsp) continue;
+    const c = document.createElementNS(ns, 'circle');
+    c.setAttribute('cx', p.x); c.setAttribute('cy', p.y);
+    c.setAttribute('r', rid === state.space ? '4.4' : '3.3');
+    c.setAttribute('class', 'mmDot' + (rid === state.space ? ' active' : ''));
+    const tt = document.createElementNS(ns, 'title');
+    tt.textContent = `${rsp.name[li]} (${rsp.area})`;
+    c.appendChild(tt);
+    c.addEventListener('click', e => {
+      e.stopPropagation();
+      enterSpace(rid, false);
+    });
+    g.appendChild(c);
+  }
+  updateMiniMapCone();
+}
+
+function updateMiniMapCone() {
+  const pos = MINIMAP_POS[state.space];
+  const cw = $('mmConeWrap');
+  if (!pos || pos.fl !== mmFloor) { cw.style.display = 'none'; return; }
+  cw.style.display = 'block';
+  const deg = (lon + 90).toFixed(1);
+  cw.setAttribute('transform', `translate(${pos.x},${pos.y}) rotate(${deg})`);
+}
+
+$('mmFl0').onclick = e => { e.stopPropagation(); renderMiniMap(0); };
+$('mmFl1').onclick = e => { e.stopPropagation(); renderMiniMap(1); };
+$('mmToggle').onclick = e => {
+  e.stopPropagation();
+  const min = $('miniMap').classList.toggle('min');
+  $('mmToggle').textContent = min ? '+' : '–';
+};
+
+// --- Higgsfield-style Interactive Before/After Split-Slider ---
+let cmpOpen = false, cmpDrag = false, cmpPos = 50;
+function setCmpPos(pct) {
+  cmpPos = Math.max(4, Math.min(96, pct));
+  $('cmpRight').style.clipPath = `inset(0 0 0 ${cmpPos.toFixed(2)}%)`;
+  $('cmpLine').style.left = cmpPos.toFixed(2) + '%';
+  $('cmpKnob').style.left = cmpPos.toFixed(2) + '%';
+}
+function closeCompare() {
+  cmpOpen = false;
+  $('cmpOverlay').classList.remove('on');
+  $('btnCompare').classList.remove('on');
+}
+function openCompare() {
+  if (cmpOpen) { closeCompare(); return; }
+  stopAuto();
+  const li = LANGS.indexOf(LANG);
+  const sp = SPACES.find(s => s.id === state.space);
+  if (!sp) return;
+  let leftUrl = '', rightUrl = '', tagL = '', tagR = '';
+
+  if (sp.id === 'ext') {
+    if (state.facade !== 'original') {
+      leftUrl = orbitUrl('ext', state.orbitFrame);
+      rightUrl = resolveExtStill(state);
+      tagL = FACADES[0].name[li];
+      tagR = (FACADES.find(f => f.id === state.facade) || FACADES[0]).name[li];
+    } else if (state.light === 'sunset') {
+      leftUrl = orbitUrl('ext', state.orbitFrame);
+      rightUrl = orbitUrl('ext_sunset', state.orbitFrame);
+      tagL = T('day');
+      tagR = T('sunset');
+    } else {
+      leftUrl = orbitUrl('ext', state.orbitFrame);
+      rightUrl = orbitUrl('ext_night', state.orbitFrame);
+      tagL = T('day');
+      tagR = T('evening');
+    }
+  } else if (sp.kind === 'pano') {
+    // Live 360° Style OR Material Compare at EXACT current (lon, lat, fov) across ALL 15 rooms!
+    const matLabel = getActiveMatLabel(sp.id, state);
+    const isMatCmp = !!matLabel;
+    const curStyle = state.style;
+    const altStyle = curStyle === 'luxury' ? 'scandi' : 'luxury';
+    const curDataUrl = panoCv.toDataURL('image/jpeg', 0.92);
+    const altSrc = isMatCmp ? sp.pano(state) : sp.pano({ ...state, style: altStyle });
+    const showAlt = tex => {
+      const prevMap = sphereMat.map;
+      sphereMat.map = tex; sphereMat.needsUpdate = true;
+      renderer.render(scene, camera);
+      const altDataUrl = panoCv.toDataURL('image/jpeg', 0.92);
+      sphereMat.map = prevMap; sphereMat.needsUpdate = true;
+      renderer.render(scene, camera);
+      $('cmpLeft').src = isMatCmp ? altDataUrl : curDataUrl;
+      $('cmpRight').src = isMatCmp ? curDataUrl : altDataUrl;
+      $('cmpTagL').textContent = (STYLES.find(s => s.id === curStyle) || STYLES[0]).name[li];
+      $('cmpTagR').textContent = isMatCmp ? `360° · ${matLabel}` : (STYLES.find(s => s.id === altStyle) || STYLES[1]).name[li];
+      setCmpPos(50);
+      cmpOpen = true;
+      $('cmpOverlay').classList.add('on');
+      $('btnCompare').classList.add('on');
+    };
+    if (texCache.has(altSrc)) { showAlt(texCache.get(altSrc)); }
+    else {
+      texLoader.load(altSrc, t => {
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.minFilter = THREE.LinearFilter;
+        texCache.set(altSrc, t);
+        showAlt(t);
+      });
+    }
+    return;
+  } else {
+    // Cutaway EG vs 1. OG compare!
+    leftUrl = orbitUrl('cut_eg', state.orbitFrame);
+    rightUrl = orbitUrl('cut_og', state.orbitFrame);
+    tagL = T('cutEg'); tagR = T('cutOg');
+  }
+
+  $('cmpLeft').src = leftUrl;
+  $('cmpRight').src = rightUrl;
+  $('cmpTagL').textContent = tagL;
+  $('cmpTagR').textContent = tagR;
+  setCmpPos(50);
+  cmpOpen = true;
+  $('cmpOverlay').classList.add('on');
+  $('btnCompare').classList.add('on');
+}
+
+$('cmpOverlay').addEventListener('pointerdown', e => {
+  if (e.target.id === 'cmpClose') return;
+  cmpDrag = true;
+  const r = $('cmpOverlay').getBoundingClientRect();
+  setCmpPos(((e.clientX - r.left) / r.width) * 100);
+});
+window.addEventListener('pointermove', e => {
+  if (!cmpDrag) return;
+  const r = $('cmpOverlay').getBoundingClientRect();
+  setCmpPos(((e.clientX - r.left) / r.width) * 100);
+});
+window.addEventListener('pointerup', () => { cmpDrag = false; });
+$('cmpClose').onclick = e => { e.stopPropagation(); closeCompare(); };
+$('btnCompare').onclick = openCompare;
+
+function updateFloorOverlay() {
+  const show = state.space === 'ext' && !walking && state.orbitFrame === 0;
+  $('floorOverlay').classList.toggle('on', show);
+  if (!show) $('floorTip').classList.remove('on');
+}
+for (const poly of document.querySelectorAll('#floorOverlay polygon')) {
+  const isOg = poly.dataset.fl === '1';
+  poly.addEventListener('pointerenter', () => {
+    $('ftTitle').textContent = T(isOg ? 'flOgTitle' : 'flEgTitle');
+    $('ftDesc').textContent  = T(isOg ? 'flOgDesc'  : 'flEgDesc');
+    $('ftCta').textContent   = T(isOg ? 'flOgCta'   : 'flEgCta');
+    $('floorTip').classList.add('on');
+  });
+  poly.addEventListener('pointerleave', () => $('floorTip').classList.remove('on'));
+  poly.addEventListener('click', e => {
+    e.stopPropagation();
+    $('floorTip').classList.remove('on');
+    setTab('int');
+    enterSpace(isOg ? 'master' : 'living', !isOg);
+  });
+}
+
+function stepOrbit(delta) {
+  const sp = SPACES.find(s => s.id === state.space);
+  if (!sp || sp.kind !== 'orbit') return;
+  if (sp.id === 'ext' && state.facade !== 'original' && state.light !== 'day') {
+    // Keep chosen White/Sand facade while orbiting smoothly in 360° daylight
+    state.light = 'day';
+    renderPanel();
+  }
+  state.orbitFrame = ((state.orbitFrame + delta) % FRAME_COUNT + FRAME_COUNT) % FRAME_COUNT;
+  stillImg.src = sp.id === 'ext' ? resolveExtStill(state) : orbitUrl(activeOrbitDir(sp), state.orbitFrame);
+  $('orbitFill').style.width = ((state.orbitFrame / FRAME_COUNT) * 100).toFixed(1) + '%';
+  updateFloorOverlay();
+}
+
+function stopAuto() {
+  state.autoOrbit = false;
+  $('btnAutoOrbit').classList.remove('on');
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+}
+function startAuto() {
+  stopAuto();
+  state.autoOrbit = true;
+  $('btnAutoOrbit').classList.add('on');
+  const sp = SPACES.find(s => s.id === state.space);
+  if (sp?.kind === 'orbit') {
+    preloadOrbit(activeOrbitDir(sp));
+    autoTimer = setInterval(() => stepOrbit(1), 150);
+  }
+}
+
+// Smooth Dragging: 60-FPS Frame Orbit on Exterior (ALL Facades + Day/Sunset/Night!) & Cutaways, True 360°x180° Sphere inside Rooms!
+stage.addEventListener('pointerdown', e => {
+  if (walking || e.target.closest('.hsPin,.pillGroup,.dockInner,.dockArrow,#roomDock,#matBadge,#miniMap,#cmpOverlay')) return;
+  stopAuto();
+  if (tourRunning) stopFullTour();
+  drag = { x: e.clientX, y: e.clientY, lon, lat, f0: state.orbitFrame };
+  stage.classList.add('dragging');
+});
+window.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const mSign = state.mirror === 'mirrored' ? -1 : 1;
+  const sp = SPACES.find(s => s.id === state.space);
+  if (sp?.kind === 'pano') {
+    lon = drag.lon - (e.clientX - drag.x) * 0.24 * mSign;
+    lat = Math.max(-55, Math.min(55, drag.lat + (e.clientY - drag.y) * 0.24));
+    panoDirty = true;
+    const norm = (((lon % 360) + 360) % 360) / 360;
+    $('orbitFill').style.width = (norm * 100).toFixed(1) + '%';
+  } else if (sp?.kind === 'orbit') {
+    const steps = Math.round(((e.clientX - drag.x) * mSign) / 18);
+    const next = ((drag.f0 + steps) % FRAME_COUNT + FRAME_COUNT) % FRAME_COUNT;
+    if (next !== state.orbitFrame) {
+      if (sp.id === 'ext' && state.facade !== 'original' && state.light !== 'day') {
+        state.light = 'day';
+        renderPanel();
+      }
+      state.orbitFrame = next;
+      stillImg.src = sp.id === 'ext' ? resolveExtStill(state) : orbitUrl(activeOrbitDir(sp), next);
+      $('orbitFill').style.width = ((next / FRAME_COUNT) * 100).toFixed(1) + '%';
+      updateFloorOverlay();
+    }
+  }
+});
+window.addEventListener('pointerup', () => { drag = null; stage.classList.remove('dragging'); });
+
+stage.addEventListener('wheel', e => {
+  if (e.target.closest('#roomDock')) return;
+  if (walking) return;
+  e.preventDefault();
+  const sp = SPACES.find(s => s.id === state.space);
+  if (sp?.kind === 'pano') {
+    camera.fov = Math.max(44, Math.min(88, camera.fov + e.deltaY * 0.04));
+    camera.updateProjectionMatrix();
+    panoDirty = true;
+  } else {
+    zoom = Math.max(1.0, Math.min(1.8, zoom - e.deltaY * 0.001));
+    applyMediaTransform(zoom);
+  }
+}, { passive: false });
+
+// On-Demand 360° Panorama Animation Loop (0% GPU usage when idle!)
+let lastT = performance.now();
+function tick(now) {
+  requestAnimationFrame(tick);
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  const sp = SPACES.find(s => s.id === state.space);
+  if (!sp || sp.kind !== 'pano') return;
+  if (state.autoOrbit && !drag) {
+    lon += dt * 11;
+    panoDirty = true;
+    const norm = (((lon % 360) + 360) % 360) / 360;
+    $('orbitFill').style.width = (norm * 100).toFixed(1) + '%';
+  }
+  if (!panoDirty) return;
+  const phi = THREE.MathUtils.degToRad(90 - lat);
+  const theta = THREE.MathUtils.degToRad(lon);
+  camera.lookAt(Math.sin(phi) * Math.cos(theta), Math.cos(phi), Math.sin(phi) * Math.sin(theta));
+  renderer.render(scene, camera);
+  updatePanoPins();
+  updateMiniMapCone();
+  panoDirty = false;
+}
+requestAnimationFrame(tick);
+
+// Guided MAGI-2 House Tour
+const TOUR_SEQ = ['ext','living','dining','terrace','living','master','bath'];
+let tourIdx = 0;
+function startFullTour() {
+  tourRunning = true;
+  tourIdx = 0;
+  $('btnFullTour').textContent = T('stopTour');
+  showSpaceNow('ext');
+  setTimeout(nextTourStep, 600);
+}
+function nextTourStep() {
+  if (!tourRunning) return;
+  tourIdx++;
+  if (tourIdx >= TOUR_SEQ.length) { stopFullTour(); return; }
+  enterSpace(TOUR_SEQ[tourIdx], true);
+}
+function stopFullTour() { tourRunning = false; $('btnFullTour').textContent = T('fullTour'); }
+
+const _pinVec = new THREE.Vector3();
+const _camFwd = new THREE.Vector3();
+function updatePanoPins() {
+  const sp = SPACES.find(s => s.id === state.space);
+  if (!sp || sp.kind !== 'pano') return;
+  camera.updateMatrixWorld();
+  camera.getWorldDirection(_camFwd);
+  const els = $('hotspots').children;
+  for (let i = 0; i < els.length; i++) {
+    const el = els[i];
+    const pLon = parseFloat(el.dataset.lon), pLat = parseFloat(el.dataset.lat);
+    if (isNaN(pLon)) continue;
+    const phi = THREE.MathUtils.degToRad(90 - pLat);
+    const theta = THREE.MathUtils.degToRad(pLon);
+    _pinVec.set(Math.sin(phi) * Math.cos(theta), Math.cos(phi), Math.sin(phi) * Math.sin(theta));
+    if (_pinVec.dot(_camFwd) < 0.15) { el.style.display = 'none'; continue; }
+    _pinVec.multiplyScalar(10).project(camera);
+    const rawSx = (_pinVec.x * 0.5 + 0.5) * 100;
+    const sx = state.mirror === 'mirrored' ? (100 - rawSx) : rawSx;
+    const sy = (-_pinVec.y * 0.5 + 0.5) * 100;
+    if (sx < 4 || sx > 96 || sy < 8 || sy > 86) {
+      el.style.display = 'none';
+    } else {
+      el.style.display = 'inline-flex';
+      el.style.left = sx.toFixed(2) + '%';
+      el.style.top = sy.toFixed(2) + '%';
+    }
+  }
+}
+
+function renderHotspots() {
+  const wrap = $('hotspots'); wrap.replaceChildren();
+  const sp = SPACES.find(s => s.id === state.space);
+  if (!sp?.pins) return;
+  for (const p of sp.pins) {
+    const b = document.createElement('button');
+    b.className = 'hsPin' + (p.walk ? ' walk' : '');
+    if (sp.kind === 'pano' && typeof p.lon === 'number') {
+      b.dataset.lon = p.lon;
+      b.dataset.lat = p.lat ?? 0;
+      b.style.display = 'none';
+    } else {
+      const px = state.mirror === 'mirrored' ? (100 - p.x) : p.x;
+      b.style.left = px + '%';
+      b.style.top = p.y + '%';
+    }
+    b.innerHTML = `<span class="ring"></span><span>${T(p.key)}</span>`;
+    b.onclick = e => {
+      e.stopPropagation();
+      if (p.to === 'ext') setTab('ext'); else setTab('int');
+      enterSpace(p.to, p.walk);
+    };
+    wrap.append(b);
+  }
+  if (sp.kind === 'pano') { panoDirty = true; updatePanoPins(); }
+}
+
+function renderDock() {
+  const li = LANGS.indexOf(LANG), dock = $('dockInner'); dock.replaceChildren();
+  for (const sp of SPACES) {
+    const b = document.createElement('button');
+    b.className = 'dockBtn' + (sp.id === state.space ? ' on' : '');
+    const thumb = sp.thumb ? sp.thumb(state) : sp.id === 'ext' ? `photos/ext-${state.facade}-day.webp` : `photos/${sp.id.replace('_','-')}.webp`;
+    b.innerHTML = `<img src="${thumb}" alt=""><span>${sp.name[li]}</span><i class="tag">${sp.tag[li]}</i>`;
+    b.onclick = () => {
+      if (sp.id === 'ext') setTab('ext');
+      else if (sp.id.startsWith('cut_')) setTab('plan');
+      else setTab('int');
+      enterSpace(sp.id, true);
+    };
+    dock.append(b);
+  }
+}
+
+function getTierText() {
+  let s = state.style === 'luxury' ? 3 : state.style === 'scandi' ? 1 : 0;
+  s += (FACADES.find(f=>f.id===state.facade)?.tier||0) + (FLOOR_MATS.find(m=>m.id===state.floorMat)?.tier||0)
+    + (WALL_MATS.find(m=>m.id===state.wallMat)?.tier||0) + (TILE_MATS.find(m=>m.id===state.tileMat)?.tier||0)
+    + (KIT_MATS.find(m=>m.id===state.kitMat)?.tier||0) + (ENERGIES.find(e=>e.id===state.energy)?.tier||0);
+  return s >= 7 ? T('tierLux') : s >= 3 ? T('tierDes') : T('tierStd');
+}
+
+function showMaterialPano(targetSpace, cat) {
+  stopAuto();
+  if (cat === 'floor') state.diningFocus = 'floor';
+  if (cat === 'kit') state.diningFocus = 'kit';
+  // Stay in dining if user is already in dining and changes floor (seamless open-plan EG!)
+  const dest = (cat === 'floor' && state.space === 'dining') ? 'dining' : targetSpace;
+  showSpaceNow(dest);
+}
+
+function renderPanel() {
+  const li = LANGS.indexOf(LANG);
+  $('tierValue').textContent = getTierText();
+  $('facadeVal').textContent = (FACADES.find(f=>f.id===state.facade)||FACADES[0]).name[li];
+  $('energyVal').textContent = (ENERGIES.find(e=>e.id===state.energy)||ENERGIES[0]).name[li];
+  $('styleVal').textContent = (STYLES.find(s=>s.id===state.style)||STYLES[0]).name[li];
+  $('floorMatVal').textContent = (FLOOR_MATS.find(m=>m.id===state.floorMat)||FLOOR_MATS[0]).name[li];
+  $('wallMatVal').textContent = (WALL_MATS.find(m=>m.id===state.wallMat)||WALL_MATS[0]).name[li];
+  $('tileMatVal').textContent = (TILE_MATS.find(m=>m.id===state.tileMat)||TILE_MATS[0]).name[li];
+  $('kitMatVal').textContent = (KIT_MATS.find(m=>m.id===state.kitMat)||KIT_MATS[0]).name[li];
+
+  const fill = (id, arr, key, onPick) => {
+    const el = $(id);
+    el.innerHTML = arr.map(o => `<button class="opt${o.id===state[key]?' on':''}" data-v="${o.id}">${o.tier===2?'<i class="tTag lux">++</i>':o.tier===1?'<i class="tTag">+</i>':''}<span class="chip" style="background:${o.c}"></span><small>${o.name[li]}</small></button>`).join('');
+    el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+      state[key] = b.dataset.v;
+      const obj = arr.find(x => x.id === b.dataset.v);
+      onPick(obj);
+    });
+  };
+  fill('facadeOpts', FACADES, 'facade', () => {
+    if (state.facade !== 'original' && state.light !== 'day') state.orbitFrame = 0;
+    showSpaceNow(state.space === 'entry_eg' ? 'entry_eg' : 'ext');
+  });
+  fill('energyOpts', ENERGIES, 'energy', () => {
+    state.orbitFrame = 0;
+    showSpaceNow('ext');
+  });
+  fill('floorMatOpts', FLOOR_MATS, 'floorMat', () => showMaterialPano('living', 'floor'));
+  fill('wallMatOpts', WALL_MATS, 'wallMat', () => showMaterialPano('living', 'wall'));
+  fill('tileMatOpts', TILE_MATS, 'tileMat', () => showMaterialPano('bath', 'tile'));
+  fill('kitMatOpts', KIT_MATS, 'kitMat', () => showMaterialPano('dining', 'kit'));
+
+  const sl = $('styleList'); sl.replaceChildren();
+  for (const st of STYLES) {
+    const b = document.createElement('button');
+    b.className = 'styleCard' + (st.id === state.style ? ' on' : '');
+    b.innerHTML = `<img src="${st.thumb}" alt=""><div><b>${st.name[li]}</b><small>${st.desc[li]}</small></div>`;
+    b.onclick = () => applyStyle(st.id);
+    sl.append(b);
+  }
+  document.querySelectorAll('[data-pstyle]').forEach(x => x.classList.toggle('on', x.dataset.pstyle === state.style));
+  document.querySelectorAll('[data-light]').forEach(b => b.classList.toggle('on', b.dataset.light === state.light));
+  document.querySelectorAll('[data-floor]').forEach(b => b.classList.toggle('on', +b.dataset.floor === state.floor));
+  document.querySelectorAll('[data-mirror]').forEach(b => b.classList.toggle('on', b.dataset.mirror === state.mirror));
+  $('btnPlanCutEg').classList.toggle('on', state.space === 'cut_eg');
+  $('btnPlanCutOg').classList.toggle('on', state.space === 'cut_og');
+
+  const pImg = $('officialPlanImg');
+  pImg.src = state.floor === 0 ? 'assets/plans/eg.jpg?v=wl1' : 'assets/plans/og.jpg?v=wl1';
+  pImg.classList.toggle('mirrored', state.mirror === 'mirrored');
+
+  const pr = $('planRoomRows'); pr.replaceChildren();
+  for (const sp of SPACES.filter(s => s.kind === 'pano' && s.floor === state.floor)) {
+    const b = document.createElement('button');
+    b.className = sp.id === state.space ? 'on' : '';
+    b.innerHTML = `<span>${sp.name[li]} · 360°</span><small>${sp.area}</small>`;
+    b.onclick = () => { document.body.classList.remove('sheetOpen'); setTab('int'); enterSpace(sp.id, true); };
+    pr.append(b);
+  }
+}
+
+function applyStyle(stId) {
+  state.style = stId;
+  const def = STYLE_DEFAULTS[stId] || STYLE_DEFAULTS.luxury;
+  state.floorMat = def.floorMat;
+  state.wallMat  = def.wallMat;
+  state.tileMat  = def.tileMat;
+  state.kitMat   = def.kitMat;
+  state.diningFocus = 'kit';
+  if (state.space === 'ext' || state.space.startsWith('cut_')) showSpaceNow('living');
+  else showSpaceNow(state.space);
+}
+
+function setTab(t) {
+  document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x.dataset.tab === t));
+  for (const k of ['ext','int','plan']) $('tab-' + k).hidden = k !== t;
+}
+
+function toast(k) { const el=$('toast'); el.textContent=T(k); el.classList.add('show'); clearTimeout(window._tt); window._tt=setTimeout(()=>el.classList.remove('show'),2000); }
+function summaryRows() {
+  const li = LANGS.indexOf(LANG);
+  return [
+    [T('tierLabel'), getTierText()],
+    [T('facade'), (FACADES.find(f=>f.id===state.facade)||FACADES[0]).name[li]],
+    [T('lighting'), T(state.light)],
+    [T('interiorStyle'), (STYLES.find(s=>s.id===state.style)||STYLES[0]).name[li]],
+    [T('flooring'), (FLOOR_MATS.find(m=>m.id===state.floorMat)||FLOOR_MATS[0]).name[li]],
+    [T('wallPaint'), (WALL_MATS.find(m=>m.id===state.wallMat)||WALL_MATS[0]).name[li]],
+    [T('tiles'), (TILE_MATS.find(m=>m.id===state.tileMat)||TILE_MATS[0]).name[li]],
+    [T('kitchenFront'), (KIT_MATS.find(m=>m.id===state.kitMat)||KIT_MATS[0]).name[li]],
+    [T('energy'), (ENERGIES.find(e=>e.id===state.energy)||ENERGIES[0]).name[li]],
+    [T('floorplan'), T(state.mirror)]
+  ];
+}
+function buildShareUrl() {
+  const u = new URL(location.href), diff = {};
+  for (const k of ['space','facade','light','style','floorMat','wallMat','tileMat','kitMat','energy','mirror']) if (state[k] !== defaults[k]) diff[k] = state[k];
+  u.searchParams.set('lang', LANG);
+  u.hash = Object.keys(diff).length ? 'k=' + encodeURIComponent(JSON.stringify(diff)) : '';
+  return u.href;
+}
+function makeQrSvg(text) {
+  const bytes = Array.from(new TextEncoder().encode(text));
+  const specs = [[1,19,7,1,[]],[2,34,10,1,[6,18]],[3,55,15,1,[6,22]],[4,80,20,1,[6,26]],[5,108,26,1,[6,30]],[6,136,18,2,[6,34]],[7,156,20,2,[6,22,38]],[8,194,24,2,[6,24,42]],[9,232,30,2,[6,26,46]]];
+  const [ver,dataCap,ecLen,blocks,align] = specs.find(s => bytes.length <= s[1]-2) || specs[specs.length-1];
+  const N = 17 + 4*ver, bits = [], push = (v,l) => { for (let i=l-1;i>=0;i--) bits.push((v>>i)&1); };
+  push(4,4); push(Math.min(bytes.length,dataCap-2),8);
+  for (let i=0;i<Math.min(bytes.length,dataCap-2);i++) push(bytes[i],8);
+  for (let i=0;i<4&&bits.length<dataCap*8;i++) bits.push(0);
+  while (bits.length%8) bits.push(0);
+  const cw = []; for (let i=0;i<bits.length;i+=8){ let b=0; for(let j=0;j<8;j++) b=(b<<1)|bits[i+j]; cw.push(b); }
+  for (let i=0;cw.length<dataCap;i++) cw.push(i%2?17:236);
+  const gfE=new Uint8Array(512), gfL=new Uint8Array(256);
+  for(let i=0,x=1;i<255;i++){gfE[i]=x;gfL[x]=i;x<<=1;if(x&256)x^=0x11d;}
+  for(let i=255;i<512;i++) gfE[i]=gfE[i-255];
+  const mul=(a,b)=>a&&b?gfE[gfL[a]+gfL[b]]:0;
+  let gen=[1]; for(let i=0;i<ecLen;i++){const nx=new Array(gen.length+1).fill(0);for(let j=0;j<gen.length;j++){nx[j]^=gen[j];nx[j+1]^=mul(gen[j],gfE[i]);}gen=nx;}
+  const bLen=dataCap/blocks, dB=[], eB=[];
+  for(let b=0;b<blocks;b++){const sl=cw.slice(b*bLen,(b+1)*bLen);dB.push(sl);const r=new Array(ecLen).fill(0);for(const byte of sl){const f=byte^r.shift();r.push(0);for(let j=0;j<ecLen;j++)r[j]^=mul(gen[j+1],f);}eB.push(r);}
+  const stream=[]; for(let i=0;i<bLen;i++)for(let b=0;b<blocks;b++)stream.push(dB[b][i]); for(let i=0;i<ecLen;i++)for(let b=0;b<blocks;b++)stream.push(eB[b][i]);
+  const mat=Array.from({length:N},()=>new Int8Array(N)), used=Array.from({length:N},()=>new Uint8Array(N));
+  const set=(r,c,v)=>{if(r>=0&&r<N&&c>=0&&c<N){mat[r][c]=v?1:0;used[r][c]=1;}};
+  const fnd=(r0,c0)=>{for(let r=-1;r<=7;r++)for(let c=-1;c<=7;c++){const ib=r>=0&&r<=6&&c>=0&&c<=6,ed=r===0||r===6||c===0||c===6,co=r>=2&&r<=4&&c>=2&&c<=4;set(r0+r,c0+c,ib&&(ed||co));}};
+  fnd(0,0);fnd(0,N-7);fnd(N-7,0);
+  for(const r of align)for(const c of align){if((r<8&&c<8)||(r<8&&c>N-9)||(r>N-9&&c<8))continue;for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++)set(r+dr,c+dc,Math.max(Math.abs(dr),Math.abs(dc))!==1);}
+  for(let i=8;i<N-8;i++){set(6,i,i%2===0);set(i,6,i%2===0);} set(N-8,8,1);
+  const f1=[[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+  const f2=[[N-1,8],[N-2,8],[N-3,8],[N-4,8],[N-5,8],[N-6,8],[N-7,8],[8,N-8],[8,N-7],[8,N-6],[8,N-5],[8,N-4],[8,N-3],[8,N-2],[8,N-1]];
+  for(let i=0;i<15;i++){const bit=(0x77c4>>(14-i))&1;set(f1[i][0],f1[i][1],bit);set(f2[i][0],f2[i][1],bit);}
+  const vb={7:0x07c94,8:0x085bc,9:0x09a99}[ver];
+  if(vb)for(let i=0;i<18;i++){const bit=(vb>>i)&1,a=Math.floor(i/3),b=N-11+(i%3);set(a,b,bit);set(b,a,bit);}
+  let bi=0,dir=-1;
+  for(let col=N-1;col>0;col-=2){if(col===6)col--;for(let k=0;k<N;k++){const r=dir<0?N-1-k:k;for(let dc=0;dc<2;dc++){const c=col-dc;if(used[r][c])continue;const bit=bi<stream.length*8?((stream[bi>>3]>>(7-(bi&7)))&1):0;bi++;mat[r][c]=((r+c)%2===0)?bit^1:bit;}}dir=-dir;}
+  let d=''; for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(mat[r][c])d+=`M${c+4} ${r+4}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N+8} ${N+8}" shape-rendering="crispEdges"><rect width="${N+8}" height="${N+8}" fill="#fff"/><path d="${d}" fill="#1b221e"/></svg>`;
+}
+function openQr() { const u = buildShareUrl(); $('qrBox').innerHTML = makeQrSvg(u); $('qrUrl').textContent = u.length>90?u.slice(0,87)+'…':u; $('qrDialog').showModal(); }
+async function copyUrl() { const u = buildShareUrl(); try { await navigator.clipboard.writeText(u); toast('copied'); } catch { prompt('Link:', u); } }
+function openQuote() {
+  const sg = $('sumGrid'); sg.replaceChildren();
+  for (const [k,v] of summaryRows()) { const d = document.createElement('div'); d.innerHTML = `<span>${k}</span><b>${v}</b>`; sg.append(d); }
+  $('quoteDialog').showModal();
+}
+function openWhatsApp() {
+  const lines = [`${P.brand} · ${P.name} (${P.area})`, ...summaryRows().map(([k,v]) => `${k}: ${v}`)];
+  if ($('fLoc').value.trim()) lines.push(`${T('location')}: ${$('fLoc').value.trim()}`);
+  if (/^https?:$/.test(location.protocol)) lines.push(buildShareUrl());
+  const ph = (P.whatsapp || '').replace(/[^\d]/g,'');
+  window.open(`https://wa.me/${ph}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+}
+
+function renderLang() {
+  const li = LANGS.indexOf(LANG);
+  document.documentElement.lang = LANG;
+  document.title = `${P.brand} · ${P.name} — ${T('brandSub')}`;
+  $('brandSub').textContent = T('brandSub');
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T(el.dataset.t); });
+  document.querySelectorAll('[data-pstyle]').forEach(b => {
+    const st = STYLES.find(s => s.id === b.dataset.pstyle);
+    if (st) b.textContent = st.name[li];
+  });
+  document.querySelectorAll('.lng button').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
+  const fillSel = (id, keys) => {
+    const s = $(id), v = s.value; s.replaceChildren();
+    keys.forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = T(k); s.append(o); });
+    if (keys.includes(v)) s.value = v;
+  };
+  fillSel('fPlot', ['plotOpen','plotYes','plotNo']);
+  fillSel('fStage', ['stageTurnkey','stageShell']);
+  renderMiniMap();
+  renderHotspots();
+  renderDock();
+  renderPanel();
+}
+
+// Events
+$('brandName').textContent = P.brand; $('modelTitle').textContent = P.name;
+$('mArea').textContent = P.area; $('mBeds').textContent = P.beds; $('mLevels').textContent = P.levels;
+
+document.querySelectorAll('.lng button').forEach(b => b.onclick = () => { LANG = b.dataset.lang; renderLang(); });
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+  setTab(b.dataset.tab);
+  if (b.dataset.tab === 'ext') showSpaceNow('ext');
+  else if (b.dataset.tab === 'int' && (state.space === 'ext' || state.space.startsWith('cut_'))) enterSpace('living', true);
+  else if (b.dataset.tab === 'plan') showSpaceNow(state.floor === 0 ? 'cut_eg' : 'cut_og');
+});
+document.querySelectorAll('[data-pstyle]').forEach(b => b.onclick = () => applyStyle(b.dataset.pstyle));
+document.querySelectorAll('[data-light]').forEach(b => b.onclick = () => {
+  state.light = b.dataset.light;
+  if (state.facade !== 'original' && state.light !== 'day') state.orbitFrame = 0;
+  showSpaceNow('ext');
+});
+document.querySelectorAll('[data-floor]').forEach(b => b.onclick = () => { state.floor = +b.dataset.floor; if (state.space.startsWith('cut_')) showSpaceNow(state.floor===0?'cut_eg':'cut_og'); else renderPanel(); });
+document.querySelectorAll('[data-mirror]').forEach(b => b.onclick = () => { state.mirror = b.dataset.mirror; applyMediaTransform(zoom); renderHotspots(); renderPanel(); renderMiniMap(); });
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => $(b.dataset.close).close());
+
+$('btnOrbitPrev').onclick = () => { stopAuto(); stepOrbit(-1); };
+$('btnOrbitNext').onclick = () => { stopAuto(); stepOrbit(1); };
+$('btnAutoOrbit').onclick = () => { if (state.autoOrbit) stopAuto(); else startAuto(); };
+$('btnFullTour').onclick = () => { if (tourRunning) stopFullTour(); else startFullTour(); };
+$('btnBackPano').onclick = () => {
+  const def = STYLE_DEFAULTS[state.style] || STYLE_DEFAULTS.luxury;
+  if (state.space === 'living') { state.floorMat = def.floorMat; state.wallMat = def.wallMat; }
+  else if (state.space === 'dining') { state.kitMat = def.kitMat; state.floorMat = def.floorMat; }
+  else if (state.space === 'bath') { state.tileMat = def.tileMat; }
+  else if (state.space === 'entry_eg') { state.facade = 'original'; }
+  showSpaceNow(state.space);
+};
+$('btnPlanCutEg').onclick = () => showSpaceNow('cut_eg');
+$('btnPlanCutOg').onclick = () => showSpaceNow('cut_og');
+
+for (const id of ['presentBtn','embedPresent']) $(id).onclick = () => { document.body.classList.add('presentMode'); document.body.classList.remove('sheetOpen'); resizePano(); };
+$('exitPresent').onclick = () => { document.body.classList.remove('presentMode'); resizePano(); };
+for (const id of ['qrBtn','embedQr','presentQr','dlgQrBtn']) $(id).onclick = openQr;
+for (const id of ['topQuoteBtn','openQuote','mobileQuote']) $(id).onclick = openQuote;
+for (const id of ['copyLink','dlgCopyBtn','qrCopy']) $(id).onclick = copyUrl;
+for (const id of ['waBtn','qrWa']) $(id).onclick = openWhatsApp;
+$('mobileSheet').onclick = () => document.body.classList.toggle('sheetOpen');
+$('resetBtn').onclick = () => { state = { ...defaults }; setTab('ext'); showSpaceNow('ext'); toast('resetDone'); };
+$('pdfBtn').onclick = () => {
+  const sh = $('printSheet'); sh.replaceChildren();
+  const extPic = resolveExtStill({ ...state, orbitFrame: 0 });
+  sh.innerHTML = `<small>${P.brand} · ${T('brandSub')}</small><h1>${P.name} – ${T('yourHome')}</h1><p>${P.area} · ${P.beds} ${T('beds')} · ${P.levels} ${T('levels')}</p>
+    <div class="pGrid"><img src="${extPic}"><img src="photos/living-luxury.webp"><img src="assets/plans/eg.jpg" style="object-fit:contain"><img src="assets/plans/og.jpg" style="object-fit:contain"></div>
+    <table>${summaryRows().map(([a,b]) => `<tr><td>${a}</td><td style="text-align:right;font-weight:600">${b}</td></tr>`).join('')}</table>`;
+  window.print();
+};
+
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (cmpOpen) closeCompare();
+  else if (document.body.classList.contains('presentMode')) { document.body.classList.remove('presentMode'); resizePano(); }
+});
+
+// Bottom Room Dock: Wheel-to-Horizontal-Scroll, Click-Drag & Arrow Buttons!
+(function initDockScroll() {
+  const d = $('dockInner');
+  $('dockPrev').onclick = e => { e.stopPropagation(); d.scrollBy({ left: -280, behavior: 'smooth' }); };
+  $('dockNext').onclick = e => { e.stopPropagation(); d.scrollBy({ left: 280, behavior: 'smooth' }); };
+  d.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      e.stopPropagation();
+      d.scrollLeft += e.deltaY;
+    }
+  }, { passive: false });
+  let dd = null, moved = false;
+  d.addEventListener('pointerdown', e => { dd = { x: e.clientX, sl: d.scrollLeft }; moved = false; d.classList.add('grabbing'); });
+  window.addEventListener('pointermove', e => {
+    if (!dd) return;
+    const dx = e.clientX - dd.x;
+    if (Math.abs(dx) > 6) moved = true;
+    if (moved) d.scrollLeft = dd.sl - dx;
+  });
+  window.addEventListener('pointerup', () => { dd = null; d.classList.remove('grabbing'); });
+  d.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+})();
+
+try { if (location.hash.startsWith('#k=')) Object.assign(state, JSON.parse(decodeURIComponent(location.hash.slice(3)))); } catch {}
+preloadOrbit('ext');
+renderLang();
+showSpaceNow(state.space);
+</script>
+</body>
+</html>

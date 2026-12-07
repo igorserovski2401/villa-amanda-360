@@ -1,0 +1,382 @@
+{
+  "schema": 1,
+  "models": {
+    "atelier_sofa": {
+      "path": "assets/web/models/GlamVelvetSofa-8153480a065e.glb",
+      "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/GlamVelvetSofa",
+      "license": "CC-BY-4.0",
+      "credit": "GlamVelvetSofa \u00a9 2021 Wayfair, LLC; Eric Chadwick. Upholstery colors adapted; punctual light removed."
+    },
+    "family_sofa": {
+      "path": "assets/web/models/sofa_03-d98028dc6806.glb",
+      "source": "https://polyhaven.com/a/sofa_03",
+      "license": "CC0-1.0",
+      "licenseURL": "https://polyhaven.com/license"
+    },
+    "atelier_chair": {
+      "path": "assets/web/models/SheenChair-a6191781ce81.glb",
+      "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SheenChair",
+      "license": "CC0-1.0",
+      "credit": "SheenChair \u00a9 2020 Wayfair, LLC; Eric Chadwick. Colors adapted."
+    },
+    "family_armchair": {
+      "path": "assets/web/models/modern_arm_chair_01-b5c2929ffce2.glb",
+      "source": "https://polyhaven.com/a/modern_arm_chair_01",
+      "license": "CC0-1.0",
+      "licenseURL": "https://polyhaven.com/license"
+    },
+    "atelier_table": {
+      "path": "assets/web/models/modern_coffee_table_01-6953528044dd.glb",
+      "source": "https://polyhaven.com/a/modern_coffee_table_01",
+      "license": "CC0-1.0",
+      "licenseURL": "https://polyhaven.com/license"
+    },
+    "family_coffee": {
+      "path": "assets/web/models/coffee_table_round_01-68121e02c201.glb",
+      "source": "https://polyhaven.com/a/coffee_table_round_01",
+      "license": "CC0-1.0",
+      "licenseURL": "https://polyhaven.com/license"
+    },
+    "lux_dining": {
+      "path": "assets/web/models/dining_chair_02-d4e9ce0dcf73.glb",
+      "source": "https://polyhaven.com/a/dining_chair_02",
+      "license": "CC0-1.0",
+      "licenseURL": "https://polyhaven.com/license"
+    },
+    "family_dining": {
+      "path": "assets/web/models/dining_chair_02-d4e9ce0dcf73.glb",
+      "source": "https://polyhaven.com/a/dining_chair_02",
+      "license": "CC0-1.0",
+      "licenseURL": "https://polyhaven.com/license"
+    },
+    "side_table": {
+      "path": "assets/web/models/side_table_01-cada6a6f36d8.glb",
+      "source": "https://polyhaven.com/a/side_table_01",
+      "license": "CC0-1.0",
+      "licenseURL": "https://polyhaven.com/license"
+    },
+    "counter_stool": {
+      "path": "assets/web/models/bar_chair_round_01-39ca76df1f3d.glb",
+      "source": "https://polyhaven.com/a/bar_chair_round_01",
+      "license": "CC0-1.0",
+      "licenseURL": "https://polyhaven.com/license"
+    },
+    "plant_tall": {
+      "path": "assets/web/models/potted_plant_01-25d8d2b217fd.glb",
+      "source": "https://polyhaven.com/a/potted_plant_01",
+      "license": "CC0-1.0",
+      "licenseURL": "https://polyhaven.com/license"
+    },
+    "plant_low": {
+      "path": "assets/web/models/potted_plant_02-185ad466dd60.glb",
+      "source": "https://polyhaven.com/a/potted_plant_02",
+      "license": "CC0-1.0",
+      "licenseURL": "https://polyhaven.com/license"
+    },
+    "lux_bed": {
+      "path": "assets/web/models/tailored-double-0776e75252fa.glb",
+      "source": "Project-authored in Blender; tools/build-beds.py and tools/finish-beds.py",
+      "license": "Project-authored geometry; included for commercial project use. Fabric normal: CC0-1.0, Wayfair / Eric Chadwick, SheenChair.",
+      "credit": "Upholstered platform, seam geometry, 35-frame cloth simulation; original photo-based fabric normal reused from CC0 SheenChair."
+    },
+    "family_bed": {
+      "path": "assets/web/models/tailored-double-0776e75252fa.glb",
+      "source": "Project-authored in Blender; tools/build-beds.py and tools/finish-beds.py",
+      "license": "Project-authored geometry; included for commercial project use. Fabric normal: CC0-1.0, Wayfair / Eric Chadwick, SheenChair.",
+      "credit": "Upholstered platform, seam geometry, 35-frame cloth simulation; original photo-based fabric normal reused from CC0 SheenChair."
+    },
+    "single_bed": {
+      "path": "assets/web/models/tailored-single-32781f60e7b5.glb",
+      "source": "Project-authored in Blender; tools/build-beds.py and tools/finish-beds.py",
+      "license": "Project-authored geometry; included for commercial project use. Fabric normal: CC0-1.0, Wayfair / Eric Chadwick, SheenChair.",
+      "credit": "Upholstered platform, seam geometry, 35-frame cloth simulation; original photo-based fabric normal reused from CC0 SheenChair."
+    },
+    "scandi_chair": {
+      "path": "assets/web/models/mid_century_lounge_chair-d16cb3db0861.glb",
+      "source": "https://polyhaven.com/a/mid_century_lounge_chair",
+      "license": "CC0-1.0",
+      "licenseURL": "https://polyhaven.com/license"
+    },
+    "console": {
+      "path": "assets/web/models/modern_wooden_cabinet-e87a9fb783a0.glb",
+      "source": "https://polyhaven.com/a/modern_wooden_cabinet",
+      "license": "CC0-1.0",
+      "licenseURL": "https://polyhaven.com/license"
+    },
+    "lux_table": {
+      "path": "assets/web/models/WoodenTable_01-249ccc454699.glb",
+      "source": "https://polyhaven.com/a/WoodenTable_01",
+      "license": "CC0-1.0",
+      "licenseURL": "https://polyhaven.com/license"
+    },
+    "family_table": {
+      "path": "assets/web/models/WoodenTable_02-eac5976e76d4.glb",
+      "source": "https://polyhaven.com/a/WoodenTable_02",
+      "license": "CC0-1.0",
+      "licenseURL": "https://polyhaven.com/license"
+    },
+    "nightstand": {
+      "path": "assets/web/models/painted_wooden_nightstand-ded2a42bf515.glb",
+      "source": "https://polyhaven.com/a/painted_wooden_nightstand",
+      "license": "CC0-1.0",
+      "licenseURL": "https://polyhaven.com/license"
+    },
+    "ceiling_lamp": {
+      "path": "assets/web/models/modern_ceiling_lamp_01-29367872075e.glb",
+      "source": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+      "license": "CC0-1.0",
+      "licenseURL": "https://polyhaven.com/license"
+    },
+    "plant_lush": {
+      "path": "assets/web/models/pachira_aquatica_01-8bb00ae0abbb.glb",
+      "source": "https://polyhaven.com/a/pachira_aquatica_01",
+      "license": "CC0-1.0",
+      "licenseURL": "https://polyhaven.com/license"
+    },
+    "decor_vase": {
+      "path": "assets/web/models/ceramic_vase_01-a88c9460a6d5.glb",
+      "source": "https://polyhaven.com/a/ceramic_vase_01",
+      "license": "CC0-1.0",
+      "licenseURL": "https://polyhaven.com/license"
+    }
+  },
+  "materials": {
+    "facadeSurface:smooth": {
+      "color": "assets/web/textures/basecolor-19168751b0d2.webp",
+      "normal": "assets/web/textures/normal_gl-1a26b837957c.webp",
+      "rough": "assets/web/textures/roughness-124621ac1ec5.webp",
+      "repeat": 1,
+      "normalStrength": 0.22,
+      "tint": true,
+      "source": "https://polyhaven.com/a/beige_wall_001",
+      "license": "CC0-1.0",
+      "preview": "assets/web/previews/basecolor-1227cd476b4e.webp"
+    },
+    "facadeSurface:mineral": {
+      "color": "assets/web/textures/basecolor-19168751b0d2.webp",
+      "normal": "assets/web/textures/normal_gl-1a26b837957c.webp",
+      "rough": "assets/web/textures/roughness-124621ac1ec5.webp",
+      "repeat": 1,
+      "normalStrength": 0.22,
+      "tint": true,
+      "source": "https://polyhaven.com/a/beige_wall_001",
+      "license": "CC0-1.0",
+      "preview": "assets/web/previews/basecolor-1227cd476b4e.webp"
+    },
+    "facadeSurface:limewash": {
+      "color": "assets/web/textures/basecolor-19168751b0d2.webp",
+      "normal": "assets/web/textures/normal_gl-1a26b837957c.webp",
+      "rough": "assets/web/textures/roughness-124621ac1ec5.webp",
+      "repeat": 1,
+      "normalStrength": 0.22,
+      "tint": true,
+      "source": "https://polyhaven.com/a/beige_wall_001",
+      "license": "CC0-1.0",
+      "preview": "assets/web/previews/basecolor-1227cd476b4e.webp"
+    },
+    "wallTexture:smooth": {
+      "color": "assets/web/textures/basecolor-19168751b0d2.webp",
+      "normal": "assets/web/textures/normal_gl-1a26b837957c.webp",
+      "rough": "assets/web/textures/roughness-124621ac1ec5.webp",
+      "repeat": 1,
+      "normalStrength": 0.22,
+      "tint": true,
+      "source": "https://polyhaven.com/a/beige_wall_001",
+      "license": "CC0-1.0",
+      "preview": "assets/web/previews/basecolor-1227cd476b4e.webp"
+    },
+    "wallTexture:limewash": {
+      "color": "assets/web/textures/basecolor-19168751b0d2.webp",
+      "normal": "assets/web/textures/normal_gl-1a26b837957c.webp",
+      "rough": "assets/web/textures/roughness-124621ac1ec5.webp",
+      "repeat": 1,
+      "normalStrength": 0.22,
+      "tint": true,
+      "source": "https://polyhaven.com/a/beige_wall_001",
+      "license": "CC0-1.0",
+      "preview": "assets/web/previews/basecolor-1227cd476b4e.webp"
+    },
+    "wallTexture:microcement": {
+      "color": "assets/web/textures/basecolor-a8b1eba01722.webp",
+      "normal": "assets/web/textures/normal_gl-bc9bd38b6425.webp",
+      "rough": "assets/web/textures/roughness-a03dbc059fcb.webp",
+      "repeat": 0.6,
+      "tint": true,
+      "normalStrength": 0.13,
+      "source": "https://polyhaven.com/a/grey_plaster_03",
+      "license": "CC0-1.0",
+      "preview": "assets/web/previews/basecolor-4003227037cd.webp"
+    },
+    "floor:lightOak": {
+      "color": "assets/web/textures/basecolor-887fb5dcb276.webp",
+      "normal": "assets/web/textures/normal_gl-34e2963219bd.webp",
+      "rough": "assets/web/textures/roughness-107705c473ac.webp",
+      "repeat": 1.411764705882353,
+      "normalStrength": 0.28,
+      "tint": false,
+      "source": "https://polyhaven.com/a/wood_floor",
+      "license": "CC0-1.0",
+      "preview": "assets/web/previews/basecolor-5b287f6f2a50.webp"
+    },
+    "floor:warmOak": {
+      "color": "assets/web/textures/basecolor-887fb5dcb276.webp",
+      "normal": "assets/web/textures/normal_gl-34e2963219bd.webp",
+      "rough": "assets/web/textures/roughness-107705c473ac.webp",
+      "repeat": 1.411764705882353,
+      "normalStrength": 0.28,
+      "tint": false,
+      "source": "https://polyhaven.com/a/wood_floor",
+      "license": "CC0-1.0",
+      "preview": "assets/web/previews/basecolor-5b287f6f2a50.webp"
+    },
+    "floor:smokedOak": {
+      "color": "assets/web/textures/basecolor-887fb5dcb276.webp",
+      "normal": "assets/web/textures/normal_gl-34e2963219bd.webp",
+      "rough": "assets/web/textures/roughness-107705c473ac.webp",
+      "repeat": 1.411764705882353,
+      "normalStrength": 0.28,
+      "tint": false,
+      "source": "https://polyhaven.com/a/wood_floor",
+      "license": "CC0-1.0",
+      "preview": "assets/web/previews/basecolor-5b287f6f2a50.webp"
+    },
+    "floor:walnut": {
+      "color": "assets/web/textures/basecolor-887fb5dcb276.webp",
+      "normal": "assets/web/textures/normal_gl-34e2963219bd.webp",
+      "rough": "assets/web/textures/roughness-107705c473ac.webp",
+      "repeat": 1.411764705882353,
+      "normalStrength": 0.28,
+      "tint": false,
+      "source": "https://polyhaven.com/a/wood_floor",
+      "license": "CC0-1.0",
+      "preview": "assets/web/previews/basecolor-5b287f6f2a50.webp"
+    },
+    "floor:herringboneOak": {
+      "color": "assets/web/textures/basecolor-857e5650fe6f.webp",
+      "normal": "assets/web/textures/normal_gl-261d284b0d3d.webp",
+      "rough": "assets/web/textures/roughness-ab344af97a95.webp",
+      "repeat": 0.7058823529411765,
+      "normalStrength": 0.25,
+      "tint": false,
+      "source": "https://polyhaven.com/a/herringbone_parquet",
+      "license": "CC0-1.0",
+      "preview": "assets/web/previews/basecolor-0e4d12b7bbe4.webp"
+    },
+    "floor:polishedStone": {
+      "color": "assets/web/textures/basecolor-ffb228f46dca.webp",
+      "normal": "assets/web/textures/normal_gl-9ec03e47e63a.webp",
+      "rough": "assets/web/textures/roughness-15a24f69d65e.webp",
+      "repeat": 1,
+      "normalStrength": 0.08,
+      "tint": false,
+      "source": "https://ambientcg.com/a/Marble012",
+      "license": "CC0-1.0",
+      "preview": "assets/web/previews/basecolor-eeb3dc2d458a.webp"
+    },
+    "tile:calacatta": {
+      "color": "assets/web/textures/basecolor-ffb228f46dca.webp",
+      "normal": "assets/web/textures/normal_gl-9ec03e47e63a.webp",
+      "rough": "assets/web/textures/roughness-15a24f69d65e.webp",
+      "repeat": 1,
+      "normalStrength": 0.08,
+      "tint": false,
+      "source": "https://ambientcg.com/a/Marble012",
+      "license": "CC0-1.0",
+      "preview": "assets/web/previews/basecolor-eeb3dc2d458a.webp"
+    },
+    "bathWall:calacattaWall": {
+      "color": "assets/web/textures/basecolor-ffb228f46dca.webp",
+      "normal": "assets/web/textures/normal_gl-9ec03e47e63a.webp",
+      "rough": "assets/web/textures/roughness-15a24f69d65e.webp",
+      "repeat": 1,
+      "normalStrength": 0.08,
+      "tint": false,
+      "source": "https://ambientcg.com/a/Marble012",
+      "license": "CC0-1.0",
+      "preview": "assets/web/previews/basecolor-eeb3dc2d458a.webp"
+    },
+    "worktop:calacatta": {
+      "color": "assets/web/textures/basecolor-ffb228f46dca.webp",
+      "normal": "assets/web/textures/normal_gl-9ec03e47e63a.webp",
+      "rough": "assets/web/textures/roughness-15a24f69d65e.webp",
+      "repeat": 1,
+      "normalStrength": 0.08,
+      "tint": false,
+      "source": "https://ambientcg.com/a/Marble012",
+      "license": "CC0-1.0",
+      "preview": "assets/web/previews/basecolor-eeb3dc2d458a.webp"
+    },
+    "finishSurface:wood": {
+      "color": "assets/web/textures/basecolor-f544cdcd1e49.webp",
+      "normal": "assets/web/textures/normal_gl-1143f99fbd2b.webp",
+      "rough": "assets/web/textures/roughness-6fb55f70a52d.webp",
+      "repeat": 1,
+      "normalStrength": 0.3,
+      "tint": true,
+      "source": "https://polyhaven.com/a/brown_planks_03",
+      "license": "CC0-1.0",
+      "preview": "assets/web/previews/basecolor-0a5e1d57e19d.webp"
+    },
+    "terrace:original": {
+      "color": "assets/web/textures/basecolor-f544cdcd1e49.webp",
+      "normal": "assets/web/textures/normal_gl-1143f99fbd2b.webp",
+      "rough": "assets/web/textures/roughness-6fb55f70a52d.webp",
+      "repeat": 1,
+      "normalStrength": 0.3,
+      "tint": true,
+      "source": "https://polyhaven.com/a/brown_planks_03",
+      "license": "CC0-1.0",
+      "preview": "assets/web/previews/basecolor-0a5e1d57e19d.webp"
+    },
+    "door:oak": {
+      "color": "assets/web/textures/basecolor-f544cdcd1e49.webp",
+      "normal": "assets/web/textures/normal_gl-1143f99fbd2b.webp",
+      "rough": "assets/web/textures/roughness-6fb55f70a52d.webp",
+      "repeat": 1,
+      "normalStrength": 0.3,
+      "tint": true,
+      "source": "https://polyhaven.com/a/brown_planks_03",
+      "license": "CC0-1.0",
+      "preview": "assets/web/previews/basecolor-0a5e1d57e19d.webp"
+    },
+    "worktop:oak": {
+      "color": "assets/web/textures/basecolor-f544cdcd1e49.webp",
+      "normal": "assets/web/textures/normal_gl-1143f99fbd2b.webp",
+      "rough": "assets/web/textures/roughness-6fb55f70a52d.webp",
+      "repeat": 1,
+      "normalStrength": 0.3,
+      "tint": true,
+      "source": "https://polyhaven.com/a/brown_planks_03",
+      "license": "CC0-1.0",
+      "preview": "assets/web/previews/basecolor-0a5e1d57e19d.webp"
+    },
+    "site:grass": {
+      "color": "assets/web/textures/basecolor-7de9e2c48e7f.webp",
+      "normal": "assets/web/textures/normal_gl-569144910a76.webp",
+      "rough": "assets/web/textures/roughness-0c26bb1df30f.webp",
+      "repeat": 200,
+      "normalStrength": 0.25,
+      "tint": false,
+      "source": "https://polyhaven.com/a/grass_ground",
+      "license": "CC0-1.0",
+      "preview": "assets/web/previews/basecolor-b8906977b0c4.webp"
+    }
+  },
+  "hdri": {
+    "path": "assets/web/light/hdri-1k.hdr",
+    "source": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+    "license": "CC0-1.0",
+    "rotationY": 0
+  },
+  "eveningHdri": {
+    "path": "assets/web/light/eveningHdri-1k.hdr",
+    "source": "https://polyhaven.com/a/evening_road_01_puresky",
+    "license": "CC0-1.0"
+  },
+  "landscape": {
+    "path": "assets/web/models/landscape-tree-web-16334a269a3b.glb",
+    "source": "https://polyhaven.com/a/tree_small_02",
+    "license": "CC0-1.0"
+  },
+  "lightmaps": "assets/web/lightmaps/lightmaps-a44d0807d786.json"
+}
